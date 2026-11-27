@@ -19,7 +19,7 @@
   #vx-sensor-panel button{border:1px solid #415367;background:#1b2936;color:#e7f0f8;border-radius:7px;padding:5px 8px;font-size:11px;cursor:pointer}
   #vx-sensor-panel .vx-sensor-note{padding:7px;background:#1b2b38;border-radius:7px;color:#9fc6d1}
   @media(max-width:700px){#vx-builder-dock{position:relative;left:auto;top:auto;margin:6px;max-width:calc(100% - 12px)}#vx-sensor-panel{position:relative;right:auto;bottom:auto;width:auto;max-height:240px;margin:6px}}
-  `;
+
 
   #vx-sensor-panel .vx-us-control{display:grid;gap:12px;margin-top:8px}
   #vx-sensor-panel .vx-us-readout{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid #30495a;border-radius:12px;background:linear-gradient(135deg,#132634,#17232e)}
@@ -40,6 +40,7 @@
   #vx-sensor-panel .vx-us-presets button{padding:7px 5px;border-radius:8px;background:#172633;border-color:#354c5e;color:#c9d9e6;font:600 10px Inter,sans-serif}
   #vx-sensor-panel .vx-us-presets button:hover{border-color:#54d7ce;background:#1a3940;color:#e0fffb}
   #vx-sensor-panel .vx-us-footnote{font:9px Inter,sans-serif;color:#7f94a5;text-align:center}
+  `;
   document.head.appendChild(style);
   const dock=document.createElement('div');dock.id='vx-builder-dock';
   dock.innerHTML='<button id="vx-wire-help" class="active">Wire: click pin → pin</button><button id="vx-auto-wire">Auto-wire selected</button><button id="vx-undo-wire">Undo wire</button><button id="vx-clear-wires">Clear wires</button><span id="vx-builder-status">Select a pin to begin wiring.</span>';

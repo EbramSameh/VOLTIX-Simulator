@@ -20,6 +20,26 @@
   #vx-sensor-panel .vx-sensor-note{padding:7px;background:#1b2b38;border-radius:7px;color:#9fc6d1}
   @media(max-width:700px){#vx-builder-dock{position:relative;left:auto;top:auto;margin:6px;max-width:calc(100% - 12px)}#vx-sensor-panel{position:relative;right:auto;bottom:auto;width:auto;max-height:240px;margin:6px}}
   `;
+
+  #vx-sensor-panel .vx-us-control{display:grid;gap:12px;margin-top:8px}
+  #vx-sensor-panel .vx-us-readout{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid #30495a;border-radius:12px;background:linear-gradient(135deg,#132634,#17232e)}
+  #vx-sensor-panel .vx-us-label{font:10px Inter,sans-serif;letter-spacing:.11em;color:#9eb4c5}
+  #vx-sensor-panel .vx-us-value{font:700 32px 'JetBrains Mono',monospace;color:#67e0d5;line-height:1.15;margin-top:3px}
+  #vx-sensor-panel .vx-us-value small{font:500 13px Inter,sans-serif;color:#a8bdcd;margin-left:5px}
+  #vx-sensor-panel .vx-us-status{padding:6px 9px;border-radius:999px;background:#203a42;border:1px solid #3c6970;color:#b9f4ed;font:600 10px Inter,sans-serif;white-space:nowrap}
+  #vx-sensor-panel .vx-us-range-visual{padding:3px 1px 0}
+  #vx-sensor-panel .vx-us-track{height:10px;border-radius:999px;position:relative;background:linear-gradient(90deg,#ef7373 0%,#f2bb67 12%,#72d3b4 35%,#68c8e7 70%,#788be5 100%);box-shadow:inset 0 1px 3px #0006}
+  #vx-sensor-panel .vx-us-marker{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);background:#f4ffff;border:3px solid #43c8c0;box-shadow:0 0 0 3px #42c8c02b;transition:left .08s ease}
+  #vx-sensor-panel .vx-us-scale{display:flex;justify-content:space-between;margin-top:7px;font:9px 'JetBrains Mono',monospace;color:#8299ab}
+  #vx-sensor-panel label.vx-us-label{display:block;margin:0 0 -4px;font:11px Inter,sans-serif;letter-spacing:normal;color:#c4d4e1}
+  #vx-sensor-panel .vx-us-slider{width:100%;height:7px;accent-color:#54d7ce;cursor:pointer}
+  #vx-sensor-panel .vx-us-input-row{display:flex;align-items:center;justify-content:space-between;font:11px Inter,sans-serif;color:#aabccc}
+  #vx-sensor-panel .vx-us-input-row>div{display:flex;align-items:center;gap:7px}
+  #vx-sensor-panel .vx-us-input-row input{width:82px;padding:7px 8px;background:#0d1721;border:1px solid #3a4e60;border-radius:7px;color:#eaf5fb;font:12px 'JetBrains Mono',monospace;text-align:right}
+  #vx-sensor-panel .vx-us-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  #vx-sensor-panel .vx-us-presets button{padding:7px 5px;border-radius:8px;background:#172633;border-color:#354c5e;color:#c9d9e6;font:600 10px Inter,sans-serif}
+  #vx-sensor-panel .vx-us-presets button:hover{border-color:#54d7ce;background:#1a3940;color:#e0fffb}
+  #vx-sensor-panel .vx-us-footnote{font:9px Inter,sans-serif;color:#7f94a5;text-align:center}
   document.head.appendChild(style);
   const dock=document.createElement('div');dock.id='vx-builder-dock';
   dock.innerHTML='<button id="vx-wire-help" class="active">Wire: click pin → pin</button><button id="vx-auto-wire">Auto-wire selected</button><button id="vx-undo-wire">Undo wire</button><button id="vx-clear-wires">Clear wires</button><span id="vx-builder-status">Select a pin to begin wiring.</span>';
@@ -43,6 +63,17 @@
       else if(p.k==='us')fallback.push({k:'v',l:'Distance (cm)',t:'rng',min:2,max:400,step:1});
     }
     const list=controls.length?controls:fallback;
+    if(p.k==='us'){
+      const current=Math.max(2,Math.min(400,Number(p.st.v??100)));
+      const zone=current<20?'Very close':current<80?'Near target':current<200?'Mid range':'Far target';
+      const percent=((current-2)/398)*100;
+      host.innerHTML='<div class="vx-us-control"><div class="vx-us-readout"><div><span class="vx-us-label">SIMULATED DISTANCE</span><div class="vx-us-value"><span id="vx-us-value">'+current+'</span><small>cm</small></div></div><div class="vx-us-status" id="vx-us-status">'+zone+'</div></div><div class="vx-us-range-visual"><div class="vx-us-track"><span class="vx-us-marker" id="vx-us-marker" style="left:'+percent+'%"></span></div><div class="vx-us-scale"><span>2 cm</span><span>100 cm</span><span>200 cm</span><span>400 cm</span></div></div><label class="vx-us-label" for="vx-us-slider">Adjust target distance</label><input id="vx-us-slider" class="vx-us-slider" type="range" min="2" max="400" step="1" value="'+current+'"><div class="vx-us-input-row"><span>Precise value</span><div><input id="vx-us-number" type="number" min="2" max="400" step="1" value="'+current+'"><span>cm</span></div></div><div class="vx-us-presets"><button type="button" data-us-value="5">5 cm</button><button type="button" data-us-value="20">20 cm</button><button type="button" data-us-value="50">50 cm</button><button type="button" data-us-value="100">100 cm</button><button type="button" data-us-value="200">200 cm</button><button type="button" data-us-value="400">Max</button></div><div class="vx-us-footnote">HC-SR04 simulated range · 2–400 cm</div></div>';
+      const updateDistance=value=>{const n=Math.max(2,Math.min(400,Math.round(Number(value)||2)));p.st.v=n;const slider=host.querySelector('#vx-us-slider'),number=host.querySelector('#vx-us-number'),readout=host.querySelector('#vx-us-value'),marker=host.querySelector('#vx-us-marker'),state=host.querySelector('#vx-us-status');if(slider)slider.value=n;if(number)number.value=n;if(readout)readout.textContent=n;if(marker)marker.style.left=((n-2)/398*100)+'%';if(state)state.textContent=n<20?'Very close':n<80?'Near target':n<200?'Mid range':'Far target';if(typeof save==='function')try{save()}catch(e){}};
+      host.querySelector('#vx-us-slider').addEventListener('input',e=>updateDistance(e.target.value));
+      host.querySelector('#vx-us-number').addEventListener('change',e=>updateDistance(e.target.value));
+      host.querySelectorAll('[data-us-value]').forEach(btn=>btn.addEventListener('click',()=>updateDistance(btn.dataset.usValue)));
+      return;
+    }
     host.innerHTML='<div class="vx-sensor-note">'+PT[p.t][0]+' · '+(SUP[p.t]||'Interactive stimulus controls')+'</div>'+list.map(c=>{
       const defaults={val:50,v:p.k==='us'?100:25,v2:50,on:0};const val=p.st[c.k]??(c.d??defaults[c.k]??c.min??0),num=typeof val==='number'?val:0;
       if(c.t==='sel')return '<label>'+c.l+'</label><select data-sensor-key="'+c.k+'">'+c.o.map(o=>'<option '+(String(val)===String(o)||String(val)===String(o).split(' · ')[0]?'selected':'')+'>'+o+'</option>').join('')+'</select>';

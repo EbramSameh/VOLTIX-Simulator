@@ -50,3 +50,10 @@
  .vx-inspector-art svg{width:82px;height:70px}
  .vx-inspector-title strong{font-size:13px}
 }
+
+/* Component controls: compact, user-opened dock. Never auto-show on selection. */
+#props.vx-component-inspector{top:auto!important;right:12px!important;left:auto!important;bottom:54px!important;width:min(420px,calc(100% - 24px))!important;max-height:min(46vh,420px)!important;overflow:auto!important;display:block!important;transform:none!important;z-index:45!important}
+#props.vx-component-inspector[hidden]{display:none!important}
+#vx-component-controls-toggle{margin-right:5px}
+#vx-component-controls-toggle:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:720px){#props.vx-component-inspector{right:8px!important;left:8px!important;bottom:50px!important;width:auto!important;max-height:42vh!important}}

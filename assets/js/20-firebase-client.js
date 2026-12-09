@@ -616,7 +616,7 @@ try {
     }
     renderAuth();
     if (u) syncCompetitionProfile(u).then(refreshLeaderboardSection).catch(() => refreshLeaderboardSection());
-    else { refreshLeaderboardSection(); openLoginExperience(true); }
+    else { refreshLeaderboardSection(); }
   }, (error) => showError(error));
   setStatus('Firebase initialized. Sign in to use cloud projects.');
   loadSharedProjectFromUrl();

@@ -25,7 +25,8 @@
 <link rel="stylesheet" href="assets/css/voltix-complete-workspace.css?v=20261120-complete">
 <link rel="stylesheet" href="assets/css/voltix-ui-reference-refresh.css?v=20261120-monochrome-v4">
 <link rel="stylesheet" href="assets/css/voltix-studio-redesign.css?v=20261120-pages-fix1">
-<link rel="stylesheet" href="assets/css/voltix-teaching-guide.css?v=20261209-presenter-mode">\n<link rel="stylesheet" href="assets/css/voltix-performance.css?v=20261209-lightweight">
+<link rel="stylesheet" href="assets/css/voltix-teaching-guide.css?v=20261209-presenter-mode">
+<link rel="stylesheet" href="assets/css/voltix-performance.css?v=20261209-lightweight">
 </head><body data-r="home">
 <aside id="vx-app-sidebar" aria-label="VOLTIX page navigation"><a class="vx-brand" href="#" data-go="home"><img src="assets/voltix-brand.svg?v=20261109-teal-mark" alt=""><span><strong>VOLTIX</strong><small>ENGINEERING STUDIO</small></span></a><div class="vx-nav-caption">Start</div><nav class="vx-page-nav"><button type="button" data-go="home"><span class="vx-nav-icon">⌂</span>Overview</button></nav><div class="vx-nav-caption">Build</div><nav class="vx-page-nav"><button type="button" data-go="sim"><span class="vx-nav-icon">▦</span>Circuit simulator</button><button type="button" data-go="parts"><span class="vx-nav-icon">▤</span>Component library</button></nav><div class="vx-nav-caption">Explore</div><nav class="vx-page-nav"><button type="button" data-go="ai"><span class="vx-nav-icon">⌘</span>AI Lab</button><button type="button" data-go="pi"><span class="vx-nav-icon">▣</span>Raspberry Pi</button><button type="button" data-go="challenge"><span class="vx-nav-icon">◇</span>Challenges</button></nav><div class="vx-nav-caption">More</div><nav class="vx-page-nav"><button type="button" data-go="about"><span class="vx-nav-icon">ⓘ</span>About VOLTIX</button></nav><div class="vx-side-footer">Build. Test. Understand.<br>Engineering tools in your browser.</div></aside><div id="vx-nav-backdrop" data-vx-close-nav></div><nav id="top" class="vx-pages-top" aria-label="Main navigation">
   <a class="tb" href="#" data-go="home" aria-label="VOLTIX Simulator home">
@@ -916,8 +917,8 @@ async function cam(on){const p=$('#camp'),v=$('#vid');
  if(!on){v.srcObject&&v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;p.hidden=true;return}
  p.hidden=false;$('#cmsg').textContent='';
  try{v.srcObject=await navigator.mediaDevices.getUserMedia({video:true})}catch(e){$('#cmsg').textContent='Camera unavailable ('+e.name+'). Allow camera access for this page, or open W.E.S in its own tab.'}}
-function stop(){H.tok++;H.run=0;scheduleSimFrame();H.pm={};H.pv={};H.tn={};H.wf=null;cam(0);try{H.os&&H.os.stop()}catch{}H.os=null;H.gn=null;$('#run').textContent='▶ Run'}
-async function runSim(){stop();if(H.boardBurnt){toast('This microcontroller is damaged. Reset damaged parts or select a new board before running code.',1);return}const t=++H.tok;H.run=1;scheduleSimFrame();H.sp=+$('#sp').value;H.t0=performance.now();H.sv={};H.scr={};H.sg={};H.rq=[];H.inb=[];H.neo={};H.fl=[];H.srv=0;H.ap=null;H.last=null;S.parts.forEach(p=>p.st.burnt=0);
+function stop(){H.tok++;H.run=0;H.pm={};H.pv={};H.tn={};H.wf=null;cam(0);try{H.os&&H.os.stop()}catch{}H.os=null;H.gn=null;$('#run').textContent='▶ Run'}
+async function runSim(){stop();if(H.boardBurnt){toast('This microcontroller is damaged. Reset damaged parts or select a new board before running code.',1);return}const t=++H.tok;H.run=1;H.sp=+$('#sp').value;H.t0=performance.now();H.sv={};H.scr={};H.sg={};H.rq=[];H.inb=[];H.neo={};H.fl=[];H.srv=0;H.ap=null;H.last=null;S.parts.forEach(p=>p.st.burnt=0);
  $('#ser').textContent='';tab('ser');$('#run').textContent='↻ Restart';
  if(BD[S.bt][8]){cam(1);out('[cam] ESP32-CAM ready. Showing your webcam.\n')}
  try{H.ac=H.ac||new AudioContext();H.os=H.ac.createOscillator();H.gn=H.ac.createGain();H.gn.gain.value=0;H.os.connect(H.gn);H.gn.connect(H.ac.destination);H.os.start();H.ac.resume()}catch{}
@@ -926,9 +927,7 @@ async function runSim(){stop();if(H.boardBurnt){toast('This microcontroller is d
   if(su)await su();
   while(H.tok==t&&lp){await lp();await new Promise(r=>setTimeout(r,4))}
  }catch(e){if(e!=='stop'){out('\n❌ '+(e&&e.message||e)+'\n');if(e&&e.name=='EvalError')out('This viewer blocks running code. Open W.E.S in its own tab.\n')}}}
-let simFrameTimer=0;
-function scheduleSimFrame(){clearTimeout(simFrameTimer);simFrameTimer=setTimeout(()=>{if(H.run)tick(performance.now());scheduleSimFrame()},H.run?33:500)}
-function tick(now){if(!H.run)return;const dt=Math.min(.05,(now-(tick.l||now))/1000);tick.l=now;solve();MN=mna(dt*(H.run?H.sp:1));
+function tick(now){const dt=Math.min(.05,(now-(tick.l||now))/1000);tick.l=now;solve();MN=mna(dt*(H.run?H.sp:1));
  const B=BD[S.bt],vcc=B[1],{W,f}=SO,pr=[];let fr=0;
  SO.bad.forEach(b=>pr.push(`⚡ Short circuit: ${b.m} are wired together. Remove one of those wires.`));
  S.parts.forEach(p=>{const id=p.id,k=p.k,ps=pinsOf(p),d=PT[p.t],s=p.st,c=$('#c-'+id),ic=$('#i-'+id),set=(t,x)=>{const e=$('#'+t+'-'+id);if(e)e.textContent=x};
@@ -1048,41 +1047,41 @@ $('#pal').insertAdjacentHTML('beforeend',cats.map(c=>`<h4><span>${c}</span><smal
 $('#pal').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b){addPart(b.dataset.add);draw()}});
 $('#q').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('[data-add]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))};
 layout();S.bt='uno';$('#bd').value='uno';S.parts=[];S.wires=[];S.n=0;S.sel=null;$('#code').value='void setup() {\n}\n\nvoid loop() {\n}\n';draw();lnu();fit();
-scheduleSimFrame();
+(function frame(t){tick(t);requestAnimationFrame(frame)})(performance.now());
 </script>
-<script defer src="assets/js/02-app-router-and-catalogs.js?v=20261026-ai-recovery-fix"></script>
-<script defer src="assets/js/03-code-editor.js?v=20261026-editor-fix"></script>
-<script defer src="assets/js/04-component-menu-and-wiring.js"></script>
-<script defer src="assets/js/05-raspberry-pi-targets.js"></script>
-<script defer src="assets/js/06-3d-view.js?v=20261120-studio-3d-v2"></script>
-<script defer src="assets/js/07-pin-rendering.js"></script>
+<script src="assets/js/02-app-router-and-catalogs.js?v=20261026-ai-recovery-fix"></script>
+<script src="assets/js/03-code-editor.js?v=20261026-editor-fix"></script>
+<script src="assets/js/04-component-menu-and-wiring.js"></script>
+<script src="assets/js/05-raspberry-pi-targets.js"></script>
+<script src="assets/js/06-3d-view.js?v=20261120-studio-3d-v2"></script>
+<script src="assets/js/07-pin-rendering.js"></script>
 
-<script defer src="assets/js/08-wire-rendering.js"></script>
-<script defer src="assets/js/09-project-manager.js"></script>
+<script src="assets/js/08-wire-rendering.js"></script>
+<script src="assets/js/09-project-manager.js"></script>
 
-<script defer src="assets/js/10-circuit-diagnostics.js"></script>
+<script src="assets/js/10-circuit-diagnostics.js"></script>
 
-<script defer src="assets/js/11-wiring-assistant.js?v=20261109-clean-schematic"></script>
+<script src="assets/js/11-wiring-assistant.js?v=20261109-clean-schematic"></script>
 
-<script defer src="assets/js/12-model-knowledge-base.js"></script>
+<script src="assets/js/12-model-knowledge-base.js"></script>
 
-<script defer src="assets/js/13-board-catalog.js"></script>
+<script src="assets/js/13-board-catalog.js"></script>
 
-<script defer src="assets/js/14-component-specifications.js?v=20261024-ai-lab-final"></script>
+<script src="assets/js/14-component-specifications.js?v=20261024-ai-lab-final"></script>
 
-<script defer src="assets/js/15-board-expansion.js"></script>
-<script defer src="assets/js/16-wire-routing.js"></script>
+<script src="assets/js/15-board-expansion.js"></script>
+<script src="assets/js/16-wire-routing.js"></script>
 
-<script defer src="assets/js/17-workspace-enhancements.js"></script>
+<script src="assets/js/17-workspace-enhancements.js"></script>
 
-<script defer src="assets/js/18-responsive-layout.js"></script>
+<script src="assets/js/18-responsive-layout.js"></script>
 
-<script defer src="assets/js/19-firebase-bridge.js"></script>
+<script src="assets/js/19-firebase-bridge.js"></script>
 <script type="module" src="assets/js/20-firebase-client.js?v=20261026-profile-avatar"></script>
 
-<script defer src="assets/js/21-guide-and-polish.js?v=20261024-guide-polish-v2"></script>
-<script defer src="assets/js/22-studio-controls.js?v=20261026-hardware-theme"></script>
-<script defer src="assets/js/23-hardware-realism-and-theme.js?v=20261026-hardware-theme"></script><script defer src="assets/js/24-guided-workflow.js?v=20261026-guided-workflow"></script>
+<script src="assets/js/21-guide-and-polish.js?v=20261024-guide-polish-v2"></script>
+<script src="assets/js/22-studio-controls.js?v=20261026-hardware-theme"></script>
+<script src="assets/js/23-hardware-realism-and-theme.js?v=20261026-hardware-theme"></script><script src="assets/js/24-guided-workflow.js?v=20261026-guided-workflow"></script>
 <script>
 (function(){
   document.querySelectorAll('[data-board-shortcut]').forEach(function(button){
@@ -1098,8 +1097,8 @@ scheduleSimFrame();
   });
 })();
 </script>
-<script defer src="assets/js/26-navigation-ux.js?v=20261110-navigation-ux"></script>
-<script defer src="assets/js/27-menu-behavior.js?v=20261110-builder-menus"></script><script defer src="assets/js/28-hardware-component-renderer.js?v=20261120-natural-pcb-v2"></script><script defer src="assets/js/29-builder-and-sensor-lab.js?v=20261127-ultrasonic-controls"></script><script defer src="assets/js/30-component-inspector.js?v=20261127-manual-controls-dock-fix"></script><script defer src="assets/js/31-physical-component-layouts.js?v=20261120-physical-components-v4"></script>
-<script defer src="assets/js/32-wire-ux.js?v=20261120-wire-ux"></script><script defer src="assets/js/33-component-atlas.js?v=20261120-atlas"></script>
-<script defer src="assets/js/34-3d-navigation-polish.js?v=20261120-3d-nav"></script>
-<script defer src="assets/js/35-teaching-guide.js?v=20261209-presenter-mode"></script></body></html>
+<script src="assets/js/26-navigation-ux.js?v=20261110-navigation-ux"></script>
+<script src="assets/js/27-menu-behavior.js?v=20261110-builder-menus"></script><script src="assets/js/28-hardware-component-renderer.js?v=20261120-natural-pcb-v2"></script><script src="assets/js/29-builder-and-sensor-lab.js?v=20261127-ultrasonic-controls"></script><script src="assets/js/30-component-inspector.js?v=20261127-manual-controls-dock-fix"></script><script src="assets/js/31-physical-component-layouts.js?v=20261120-physical-components-v4"></script>
+<script src="assets/js/32-wire-ux.js?v=20261120-wire-ux"></script><script src="assets/js/33-component-atlas.js?v=20261120-atlas"></script>
+<script src="assets/js/34-3d-navigation-polish.js?v=20261120-3d-nav"></script>
+<script src="assets/js/35-teaching-guide.js?v=20261209-presenter-mode"></script></body></html>

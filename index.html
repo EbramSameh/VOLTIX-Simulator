@@ -27,7 +27,8 @@
 <link rel="stylesheet" href="assets/css/voltix-complete-workspace.css?v=20261120-complete">
 <link rel="stylesheet" href="assets/css/voltix-ui-reference-refresh.css?v=20261120-monochrome-v4">
 <link rel="stylesheet" href="assets/css/voltix-studio-redesign.css?v=20261120-pages-fix1">
-<link rel="stylesheet" href="assets/css/voltix-teaching-guide.css?v=20261209-presenter-mode">\n</head><body data-r="home">
+<link rel="stylesheet" href="assets/css/voltix-teaching-guide.css?v=20261209-presenter-mode">
+</head><body data-r="home">
 <aside id="vx-app-sidebar" aria-label="VOLTIX page navigation"><a class="vx-brand" href="#" data-go="home"><img src="assets/voltix-brand.svg?v=20261109-teal-mark" alt=""><span><strong>VOLTIX</strong><small>ENGINEERING STUDIO</small></span></a><div class="vx-nav-caption">Start</div><nav class="vx-page-nav"><button type="button" data-go="home"><span class="vx-nav-icon">⌂</span>Overview</button></nav><div class="vx-nav-caption">Build</div><nav class="vx-page-nav"><button type="button" data-go="sim"><span class="vx-nav-icon">▦</span>Circuit simulator</button><button type="button" data-go="parts"><span class="vx-nav-icon">▤</span>Component library</button></nav><div class="vx-nav-caption">Explore</div><nav class="vx-page-nav"><button type="button" data-go="ai"><span class="vx-nav-icon">⌘</span>AI Lab</button><button type="button" data-go="pi"><span class="vx-nav-icon">▣</span>Raspberry Pi</button><button type="button" data-go="challenge"><span class="vx-nav-icon">◇</span>Challenges</button></nav><div class="vx-nav-caption">More</div><nav class="vx-page-nav"><button type="button" data-go="about"><span class="vx-nav-icon">ⓘ</span>About VOLTIX</button></nav><div class="vx-side-footer">Build. Test. Understand.<br>Engineering tools in your browser.</div></aside><div id="vx-nav-backdrop" data-vx-close-nav></div><nav id="top" class="vx-pages-top" aria-label="Main navigation">
   <a class="tb" href="#" data-go="home" aria-label="VOLTIX Simulator home">
     <img src="assets/voltix-brand.svg?v=20261109-teal-mark" alt="" width="34" height="34">
@@ -365,10 +366,63 @@ void loop() {
     delay(600);
   }
 }`};
-EX.rc={bt:'uno',P:'bat 360 40,btn 360 190,res 560 190,cap 760 190,dmm 560 360',W:'p1:+>p2:1,p2:2>p3:A,p3:B>p4:A,p4:B>p1:-,p5:V>p4:A,p5:COM>p4:B',c:`// No code needed. Hold the button to charge the capacitor through the 1 kΩ resistor.\n// The voltmeter follows the exponential curve. Release the button and the capacitor holds its charge.\n// Select the capacitor or resistor to change its value. Time constant = R x C.\nvoid setup() {\n}\n\nvoid loop() {\n}`};
+EX.rc={bt:'uno',P:'bat 360 40,btn 360 190,res 560 190,cap 760 190,dmm 560 360',W:'p1:+>p2:1,p2:2>p3:A,p3:B>p4:A,p4:B>p1:-,p5:V>p4:A,p5:COM>p4:B',c:`// No code needed. Hold the button to charge the capacitor through the 1 kΩ resistor.
+// The voltmeter follows the exponential curve. Release the button and the capacitor holds its charge.
+// Select the capacitor or resistor to change its value. Time constant = R x C.
+void setup() {
+}
+
+void loop() {
+}`};
 const EXN={blink:'Blink an LED',button:'Button controls LED',servo:'Knob steers a servo',wifi:'ESP32 joins WiFi',oled:'OLED hello screen',rc:'RC charging (hold the button)',gfx:'OLED bouncing ball',traffic:'Traffic light',seg:'7-segment counter',web:'ESP32 web server',http:'ESP32 HTTP client',neo:'NeoPixel rainbow',dmm:'Voltmeter demo',step:'Stepper motor',pump:'Pump on a battery',motor:'L298N motor driver',stepdrv:'A4988 stepper driver',mpu:'MPU6050 gyro',ina:'INA219 current monitor'};
-EX.mpu={bt:'uno',P:'mpu6050 360 40',W:'p1:VCC>b:5V,p1:GND>b:GND,p1:SDA>b:A4,p1:SCL>b:A5',c:`#include <Adafruit_MPU6050.h>\n#include <Wire.h>\nAdafruit_MPU6050 mpu;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!mpu.begin()) {\n    Serial.println("MPU6050 not found. Check wiring.");\n    while (1) delay(10);\n  }\n  mpu.setAccelerometerRange(MPU6050_RANGE_8_G);\n  mpu.setGyroRange(MPU6050_RANGE_500_DEG);\n}\n\nvoid loop() {\n  sensors_event_t a, g, temp;\n  mpu.getEvent(&a, &g, &temp);\n  Serial.print("Accel X: ");\n  Serial.print(a.acceleration.x);\n  Serial.print("  Y: ");\n  Serial.print(a.acceleration.y);\n  Serial.print("  Z: ");\n  Serial.print(a.acceleration.z);\n  Serial.print(" m/s^2   Gyro Z: ");\n  Serial.print(g.gyro.z);\n  Serial.println(" rad/s");\n  delay(300);\n}`};
-EX.ina={bt:'uno',P:'ina219 360 40,res220 580 60',W:'p1:VCC>b:5V,p1:GND>b:GND,p1:SDA>b:A4,p1:SCL>b:A5,b:5V>p1:VIN+,p1:VIN->p2:A,p2:B>b:GND2',c:`#include <Wire.h>\n#include <Adafruit_INA219.h>\nAdafruit_INA219 ina219;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!ina219.begin()) {\n    Serial.println("INA219 not found. Check wiring.");\n    while (1) delay(10);\n  }\n}\n\nvoid loop() {\n  Serial.print("Bus: ");\n  Serial.print(ina219.getBusVoltage_V());\n  Serial.print(" V   Current: ");\n  Serial.print(ina219.getCurrent_mA());\n  Serial.println(" mA");\n  delay(500);\n}`};
+EX.mpu={bt:'uno',P:'mpu6050 360 40',W:'p1:VCC>b:5V,p1:GND>b:GND,p1:SDA>b:A4,p1:SCL>b:A5',c:`#include <Adafruit_MPU6050.h>
+#include <Wire.h>
+Adafruit_MPU6050 mpu;
+
+void setup() {
+  Serial.begin(115200);
+  if (!mpu.begin()) {
+    Serial.println("MPU6050 not found. Check wiring.");
+    while (1) delay(10);
+  }
+  mpu.setAccelerometerRange(MPU6050_RANGE_8_G);
+  mpu.setGyroRange(MPU6050_RANGE_500_DEG);
+}
+
+void loop() {
+  sensors_event_t a, g, temp;
+  mpu.getEvent(&a, &g, &temp);
+  Serial.print("Accel X: ");
+  Serial.print(a.acceleration.x);
+  Serial.print("  Y: ");
+  Serial.print(a.acceleration.y);
+  Serial.print("  Z: ");
+  Serial.print(a.acceleration.z);
+  Serial.print(" m/s^2   Gyro Z: ");
+  Serial.print(g.gyro.z);
+  Serial.println(" rad/s");
+  delay(300);
+}`};
+EX.ina={bt:'uno',P:'ina219 360 40,res220 580 60',W:'p1:VCC>b:5V,p1:GND>b:GND,p1:SDA>b:A4,p1:SCL>b:A5,b:5V>p1:VIN+,p1:VIN->p2:A,p2:B>b:GND2',c:`#include <Wire.h>
+#include <Adafruit_INA219.h>
+Adafruit_INA219 ina219;
+
+void setup() {
+  Serial.begin(115200);
+  if (!ina219.begin()) {
+    Serial.println("INA219 not found. Check wiring.");
+    while (1) delay(10);
+  }
+}
+
+void loop() {
+  Serial.print("Bus: ");
+  Serial.print(ina219.getBusVoltage_V());
+  Serial.print(" V   Current: ");
+  Serial.print(ina219.getCurrent_mA());
+  Serial.println(" mA");
+  delay(500);
+}`};
 EX.motor={bt:'uno',P:'bat 360 40 9,l298 360 190,mot 600 190',W:'p1:+>p2:VS,p1:->p2:GND,b:GND>p2:GND,b:D9>p2:ENA,b:D7>p2:IN1,b:D8>p2:IN2,p2:OUT1>p3:+,p2:OUT2>p3:-',c:`const int ENA = 9;
 const int IN1 = 7;
 const int IN2 = 8;
@@ -656,16 +710,28 @@ const PR={res:[{k:'ohm',l:'Resistance',t:'ohm'}],bat:[{k:'volt',l:'Voltage (V)',
  bmp280:[RG('temp','Temperature (°C)',-40,85),RG('pres','Pressure (hPa)',300,1100)],ina219:[],tmp36:[RG('temp','Temperature (°C)',-40,125)],lm35:[RG('temp','Temperature (°C)',0,150)],acs712:[RG('cur','Current (A)',-5,5,.1)],vsens:[RG('volt','Input (V)',0,25,.1)],uvs:[RG('uvi','UV index',0,11,.1)],ph:[RG('ph','pH',0,14,.1)],cap:[{k:'cap',l:'Capacitance',t:'si',u:'F'},{k:'ctype',l:'Type',t:'sel',o:['ceramic','electrolytic'],d:1},{k:'vmax',l:'Rated voltage (V)',t:'num',min:1,max:1000}],ind:[{k:'ind',l:'Inductance',t:'si',u:'H'}],diode:[{k:'dtype',l:'Type',t:'sel',o:['silicon','schottky']}],fuse:[{k:'rating',l:'Rating (A)',t:'num',min:.05,max:20,step:.05}]};
 const SUP={mpu6050:'Partial: Adafruit_MPU6050 driver, ideal sensor',adxl345:'Partial: Adafruit_ADXL345_Unified driver',bmp280:'Partial: Adafruit_BMP280 driver',ina219:'Partial: Adafruit_INA219 driver, reads the solved circuit',led:'Fully modelled: Vf by colour, 30 mA limit',res:'Fully modelled: 250 mW rating',bat:'Ideal voltage source',tmp36:'Analog output model',lm35:'Analog output model',acs712:'Analog output model (5 A version)',vsens:'Analog output model (divider by 5)',uvs:'Analog output model (approximate)',ph:'Analog output model (typical module slope)',cap:'Fully modelled: transient (backward Euler), rated-voltage failure',ind:'Fully modelled: transient (backward Euler)',diode:'Fully modelled: fixed forward voltage',fuse:'Fully modelled: blows above its rating'};
 const chk=t=>{const p=i2c(t);return p?'firmware can see it':'not on the board I2C pins'};
-const READ={mpu6050:p=>`Accel m/s²: ${accel(p.st).map(f2).join('  ')}\nGyro °/s: ${[p.st.gx,p.st.gy,p.st.gz].map(f2).join('  ')}\nTemp: ${f2(p.st.temp)} °C\nI2C 0x68: ${i2c('mpu6050')===p?'firmware can see it':'not on the board I2C pins'}\nRange +-2 g, +-250 °/s, no noise`,
- adxl345:p=>`Accel m/s²: ${accel(p.st).map(f2).join('  ')}\nI2C 0x53: ${i2c('adxl345')===p?'firmware can see it':'not on the board I2C pins'}`,
- bmp280:p=>`Temp ${f2(p.st.temp)} °C\nPressure ${f2(p.st.pres)} hPa\nAltitude ${f2(alt(p.st.pres,1013.25))} m\nI2C 0x76: ${i2c('bmp280')===p?'firmware can see it':'not on the board I2C pins'}`,
- ina219:p=>{const I=MN.I['sh'+p.id];return I==null?'Wire VIN+ and VIN- in series with a load.':`Current ${eng(I,'A')}\nShunt ${eng(I*.1,'V')} across 0.1 Ω\nLoad-side voltage ${eng(MN.V[SO.f(p.id+':VIN-')],'V')}\nValues come from the solved circuit`}};
+const READ={mpu6050:p=>`Accel m/s²: ${accel(p.st).map(f2).join('  ')}
+Gyro °/s: ${[p.st.gx,p.st.gy,p.st.gz].map(f2).join('  ')}
+Temp: ${f2(p.st.temp)} °C
+I2C 0x68: ${i2c('mpu6050')===p?'firmware can see it':'not on the board I2C pins'}
+Range +-2 g, +-250 °/s, no noise`,
+ adxl345:p=>`Accel m/s²: ${accel(p.st).map(f2).join('  ')}
+I2C 0x53: ${i2c('adxl345')===p?'firmware can see it':'not on the board I2C pins'}`,
+ bmp280:p=>`Temp ${f2(p.st.temp)} °C
+Pressure ${f2(p.st.pres)} hPa
+Altitude ${f2(alt(p.st.pres,1013.25))} m
+I2C 0x76: ${i2c('bmp280')===p?'firmware can see it':'not on the board I2C pins'}`,
+ ina219:p=>{const I=MN.I['sh'+p.id];return I==null?'Wire VIN+ and VIN- in series with a load.':`Current ${eng(I,'A')}
+Shunt ${eng(I*.1,'V')} across 0.1 Ω
+Load-side voltage ${eng(MN.V[SO.f(p.id+':VIN-')],'V')}
+Values come from the solved circuit`}};
 ['tmp36','lm35','acs712','vsens','uvs','ph'].forEach(t=>READ[t]=p=>`Output ${f2(Math.max(0,Math.min(5,AN[t](p.st,5))))} V (at a 5 V supply)`);
 const MS={mpu6050:s=>'roll '+(s.rx||0)+'°',adxl345:s=>'roll '+(s.rx||0)+'°',bmp280:s=>f2(s.temp)+' °C',ina219:(s,id)=>eng(MN.I['sh'+id],'A'),tmp36:s=>s.temp+' °C',lm35:s=>s.temp+' °C',acs712:s=>s.cur+' A',vsens:s=>s.volt+' V',uvs:s=>'UVI '+s.uvi,ph:s=>'pH '+s.ph};
 Object.entries(LIN).forEach(([t,[l,u,mn,mx,df]])=>{AN[t]=(s,a)=>a*(s.val-mn)/(mx-mn);PD[t]={val:df};PR[t]=[RG('val',l+' ('+u+')',mn,mx,(mx-mn)/200)];MS[t]=s=>s.val+' '+u;SUP[t]='Generic linear analog output, 0 to VCC (not a calibrated model)';READ[t]=p=>`Output ${f2(Math.max(0,Math.min(5,AN[t](p.st,5))))} V (at a 5 V supply)`});
 PD.joy={jx:0,jy:0,jsw:'released'};PR.joy=[RG('jx','X axis (%)',-100,100),RG('jy','Y axis (%)',-100,100),{k:'jsw',l:'Button',t:'sel',o:['released','pressed'],d:1}];SUP.joy='Analog X/Y outputs and active-low button';
 PD.lm2596={vset:5};PD.mt3608={vset:9};PR.lm2596=[RG('vset','Output voltage (V)',1.25,28,.05)];PR.mt3608=[RG('vset','Output voltage (V)',3,28,.05)];PR.lm7805=[];PR.ams1117=[];
-['lm7805','ams1117','lm2596','mt3608'].forEach(t=>{SUP[t]='Ideal regulator: holds its output while the input is high enough';READ[t]=p=>{const R=REG[t],vi=MN.V[SO.f(p.id+':'+R.i)],vo=MN.V[SO.f(p.id+':'+R.o)];return`Input ${eng(vi,'V')}\nOutput ${eng(vo,'V')}`};MS[t]=(s,id)=>eng(MN.V[SO.f(id+':'+REG[t].o)],'V')});
+['lm7805','ams1117','lm2596','mt3608'].forEach(t=>{SUP[t]='Ideal regulator: holds its output while the input is high enough';READ[t]=p=>{const R=REG[t],vi=MN.V[SO.f(p.id+':'+R.i)],vo=MN.V[SO.f(p.id+':'+R.o)];return`Input ${eng(vi,'V')}
+Output ${eng(vo,'V')}`};MS[t]=(s,id)=>eng(MN.V[SO.f(id+':'+REG[t].o)],'V')});
 ['max30','npk','enc','keypad','irr','bme280','sht31','vl53','tcs','apds','qmc','mpu9250','gps','hx711','ds18','rtc','sdc','ads','dac','pca','nrf','hc05','lora','rfid','max485'].forEach(t=>{SUP[t]='Visual only: wire it, but no protocol or sensor model yet';PR[t]=[];READ[t]=()=>'Visual only. This part has the right pins but no electrical or protocol model yet.'});
 const propCtl=(c,p)=>{const v=p.st[c.k];return`<label>${c.l}`+(c.t=='si'?`<input data-k="${c.k}" data-d="1" data-t="si" value="${fmtSI(v,c.u)}" size="9">`:c.t=='sel'?`<select data-k="${c.k}" data-d="1">${c.o.map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select>`:c.t=='ohm'?`<input data-k="${c.k}" data-d="1" data-t="ohm" list="e12" value="${fmtOhm(v||1000)}" size="9">`:c.t=='rng'?`<span data-o="${c.k}">${v}</span><input type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step||1}" value="${v}">`:`<input type="number" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step||.1}" value="${v}">`)+'</label>'};
 const onProp=e=>{const t=e.target,k=t.dataset.k,p=S.sel&&part(S.sel);if(!k||!p)return;const c=PR[p.t].find(c=>c.k==k);let v=t.value;
@@ -673,12 +739,16 @@ const onProp=e=>{const t=e.target,k=t.dataset.k,p=S.sel&&part(S.sel);if(!k||!p)r
  p.st[k]=v;const o=$('#pc [data-o="'+k+'"]');if(o)o.textContent=v;if(t.dataset.d&&e.type=='change'){H.pk=null;draw()}};
 const I2P={uno:[18,19],nano:[18,19],pro:[18,19],leo:[2,3],esp32:[21,22],s2:[8,9],s3:[8,9],c3:[8,9],cam:[14,15],nodemcu:[4,5],pico:[4,5],esp01:[0,2],mega:[20,21]};
 function i2c(type){const[sd,sc]=I2P[S.bt]||[],a=S.bp.find(q=>q.n===sd&&q.k=='io'),b=S.bp.find(q=>q.n===sc&&q.k=='io');if(!a||!b)return null;return S.parts.find(p=>p.t==type&&pwr(p)&&SO.f(p.id+':SDA')==SO.f('b:'+a.l)&&SO.f(p.id+':SCL')==SO.f('b:'+b.l))}
-class Adafruit_MPU6050{begin(){this.p=i2c('mpu6050');if(!this.p)out('[i2c] MPU6050 not found. Check VCC, GND, SDA and SCL wiring.\n');return !!this.p}setAccelerometerRange(){}setGyroRange(){}setFilterBandwidth(){}
+class Adafruit_MPU6050{begin(){this.p=i2c('mpu6050');if(!this.p)out('[i2c] MPU6050 not found. Check VCC, GND, SDA and SCL wiring.
+');return !!this.p}setAccelerometerRange(){}setGyroRange(){}setFilterBandwidth(){}
  getEvent(a,g,t){const p=i2c('mpu6050');if(!p)return false;const A=accel(p.st);a.acceleration={x:A[0],y:A[1],z:A[2]};g.gyro={x:p.st.gx*rad,y:p.st.gy*rad,z:p.st.gz*rad};t.temperature=p.st.temp;return true}}
-class Adafruit_ADXL345_Unified{begin(){const p=i2c('adxl345');if(!p)out('[i2c] ADXL345 not found. Check wiring.\n');return !!p}setRange(){}getEvent(e){const p=i2c('adxl345');if(!p)return false;const A=accel(p.st);e.acceleration={x:A[0],y:A[1],z:A[2]};return true}}
-class Adafruit_BMP280{begin(){const p=i2c('bmp280');if(!p)out('[i2c] BMP280 not found. Check wiring.\n');return !!p}setSampling(){}
+class Adafruit_ADXL345_Unified{begin(){const p=i2c('adxl345');if(!p)out('[i2c] ADXL345 not found. Check wiring.
+');return !!p}setRange(){}getEvent(e){const p=i2c('adxl345');if(!p)return false;const A=accel(p.st);e.acceleration={x:A[0],y:A[1],z:A[2]};return true}}
+class Adafruit_BMP280{begin(){const p=i2c('bmp280');if(!p)out('[i2c] BMP280 not found. Check wiring.
+');return !!p}setSampling(){}
  readTemperature(){const p=i2c('bmp280');return p?+p.st.temp:NaN}readPressure(){const p=i2c('bmp280');return p?p.st.pres*100:NaN}readAltitude(s=1013.25){const p=i2c('bmp280');return p?44330*(1-Math.pow(p.st.pres/s,.1903)):NaN}}
-class Adafruit_INA219{begin(){const p=i2c('ina219');if(!p)out('[i2c] INA219 not found. Check wiring.\n');return !!p}setCalibration_32V_2A(){}
+class Adafruit_INA219{begin(){const p=i2c('ina219');if(!p)out('[i2c] INA219 not found. Check wiring.
+');return !!p}setCalibration_32V_2A(){}
  g(){return i2c('ina219')}getCurrent_mA(){const p=this.g();return p&&MN.I['sh'+p.id]!=null?MN.I['sh'+p.id]*1e3:NaN}getShuntVoltage_mV(){return this.getCurrent_mA()*.1}
  getBusVoltage_V(){const p=this.g();return p?(MN.V[SO.f(p.id+':VIN-')]||0):NaN}getPower_mW(){return this.getCurrent_mA()*this.getBusVoltage_V()}}
 const DIM={uno:[68.6,53.3],nano:[43,18],mega:[101.6,53.3],leo:[68.6,53.3],pro:[33,18],esp32:[51.5,28],s2:[56,26],s3:[70,25.4],c3:[50,25],cam:[40,27],nodemcu:[58,31],esp01:[24.7,14.4],pico:[51,21]};
@@ -729,16 +799,25 @@ $('#cvw').addEventListener('pointerdown',e=>{if(!V3)return;e.stopPropagation();O
 $('#cvw').addEventListener('wheel',e=>{if(!V3)return;e.preventDefault();e.stopPropagation();s3=Math.min(2.5,Math.max(.4,s3*(e.deltaY>0?.92:1.08)));set3()},{capture:true,passive:false});
 window.addEventListener('pointermove',e=>{if(O3){rz3=O3.b+(e.clientX-O3.x)*.4;rx3=Math.max(0,Math.min(75,O3.a-(e.clientY-O3.y)*.3));set3()}});
 window.addEventListener('pointerup',()=>O3=null);
-$('#bom').onclick=()=>{tab('ser');const c={};S.parts.forEach(p=>{const n=PT[p.t][0];c[n]=(c[n]||0)+1});out('Parts list\n'+BD[S.bt][0]+' x1\n'+Object.entries(c).map(([n,k])=>n+' x'+k).join('\n')+'\nWires: '+S.wires.length+'\n')};
+$('#bom').onclick=()=>{tab('ser');const c={};S.parts.forEach(p=>{const n=PT[p.t][0];c[n]=(c[n]||0)+1});out('Parts list
+'+BD[S.bt][0]+' x1
+'+Object.entries(c).map(([n,k])=>n+' x'+k).join('
+')+'
+Wires: '+S.wires.length+'
+')};
 class Adafruit_NeoPixel{constructor(n,pin){this.n=n;this.p=pin;this.b=[];this.br=255}
  begin(){}setBrightness(v){this.br=v}numPixels(){return this.n}Color(r,g,b){return r<<16|g<<8|b}
  setPixelColor(i,r,g,b){this.b[i]=g===undefined?r:(r<<16|g<<8|b)}fill(c){for(let i=0;i<this.n;i++)this.b[i]=c}clear(){this.b=[]}
  ColorHSV(h,s=255,v=255){h=(h%65536)/65536*6;const i=Math.floor(h),f=h-i,p=v*(1-s/255),q=v*(1-f*s/255),t=v*(1-(1-f)*s/255),m=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i%6];return Math.round(m[0])<<16|Math.round(m[1])<<8|Math.round(m[2])}
  show(){const k=this.br/255;H.neo[this.p]=Array.from({length:this.n},(_,i)=>{const c=this.b[i]||0;return Math.round((c>>16&255)*k)<<16|Math.round((c>>8&255)*k)<<8|Math.round((c&255)*k)})}}
-const lnu=()=>{if(window.hlu)hlu();$('#ln').textContent=Array.from({length:$('#code').value.split('\n').length},(_,i)=>i+1).join('\n');$('#ln').scrollTop=$('#code').scrollTop};
+const lnu=()=>{if(window.hlu)hlu();$('#ln').textContent=Array.from({length:$('#code').value.split('
+').length},(_,i)=>i+1).join('
+');$('#ln').scrollTop=$('#code').scrollTop};
 $('#code').addEventListener('input',lnu);$('#code').addEventListener('scroll',()=>$('#ln').scrollTop=$('#code').scrollTop);
 $('#code').addEventListener('keydown',e=>{const t=e.target,s=t.selectionStart;if(e.key=='Tab'){e.preventDefault();document.execCommand('insertText',false,'  ')}
- else if(e.key=='Enter'){e.preventDefault();const ln=t.value.slice(0,s).split('\n').pop(),ind=ln.match(/^\s*/)[0]+(/\{\s*$/.test(ln)?'  ':'');document.execCommand('insertText',false,'\n'+ind)}});
+ else if(e.key=='Enter'){e.preventDefault();const ln=t.value.slice(0,s).split('
+').pop(),ind=ln.match(/^\s*/)[0]+(/\{\s*$/.test(ln)?'  ':'');document.execCommand('insertText',false,'
+'+ind)}});
 $('#prob').addEventListener('click',e=>{const id=(e.target.dataset||{}).fix;if(!id)return;const B=BD[S.bt],v=B[1]==5&&B[7].includes('5V')?'5V':'3V3';connect('b:'+v,id+':VCC');connect('b:GND',id+':GND');toast('Power connected.')});
 function save(){snap()}
 function solve(){const B=BD[S.bt],vcc=B[1],par={};
@@ -762,7 +841,8 @@ function solve(){const B=BD[S.bt],vcc=B[1],par={};
 const rd=n=>{if(H.boardBurnt)return 0;const q=S.bp.find(q=>q.n===n&&q.k=='io');if(!q)return 0;const x=vv('b:'+q.l);return x==null?(H.pm[n]==2?BD[S.bt][1]:0):x};
 const fmt=x=>typeof x=='number'&&!Number.isInteger(x)?x.toFixed(2):x;
 const out=s=>{const e=$('#ser');e.textContent+=s;if(e.textContent.length>20000)e.textContent=e.textContent.slice(-10000);e.scrollTop=1e9};
-const Serial={begin(){},print(x){out(fmt(x))},println(x=''){out(fmt(x)+'\n')},write(x){out(String(x))},flush(){},setTimeout(){},available:()=>H.inb.length,read:()=>H.inb.length?H.inb.shift().charCodeAt(0):-1,
+const Serial={begin(){},print(x){out(fmt(x))},println(x=''){out(fmt(x)+'
+')},write(x){out(String(x))},flush(){},setTimeout(){},available:()=>H.inb.length,read:()=>H.inb.length?H.inb.shift().charCodeAt(0):-1,
  readString(){const s=H.inb.join('');H.inb=[];return s},readStringUntil(c){let s='';while(H.inb.length){const ch=H.inb.shift();if(ch==c)break;s+=ch}return s},parseInt(){const m=/-?\d+/.exec(H.inb.join(''));if(!m)return 0;H.inb=[];return +m[0]}};
 class Servo{attach(n){this.n=n;this.a=90;H.sv[n]=this}write(a){this.a=Math.max(0,Math.min(180,a))}read(){return this.a}detach(){}}
 class DHT{constructor(n){this.n=n}begin(){}
@@ -772,7 +852,8 @@ class Screen{constructor(l){this.l=l;this.R=l?2:6;this.C=l?16:21;this.x=this.y=0
  begin(){return true}init(){}backlight(){}display(){}setTextSize(){}setTextColor(){}
  clear(){this.t=Array(this.R).fill('');this.x=this.y=0}clearDisplay(){this.clear()}
  setCursor(a,b){if(this.l){this.x=a;this.y=b}else{this.x=Math.floor(a/6);this.y=Math.floor(b/8)}}
- print(v){String(fmt(v)).split('').forEach(ch=>{if(ch=='\n'){this.x=0;this.y++;return}
+ print(v){String(fmt(v)).split('').forEach(ch=>{if(ch=='
+'){this.x=0;this.y++;return}
   if(this.y>=this.R){this.t.shift();this.t.push('');this.y=this.R-1}
   const r=(this.t[this.y]||'').padEnd(this.x,' ');this.t[this.y]=(r.slice(0,this.x)+ch+r.slice(this.x+1)).slice(0,this.C);this.x++})}
  println(v=''){this.print(v);this.x=0;this.y++}}
@@ -780,7 +861,8 @@ class OLED extends Screen{constructor(){super(0);this.cv=document.createElement(
  col(c){return c===0?'#000':'#8fe9ff'}
  clear(){this.g.fillStyle='#000';this.g.fillRect(0,0,128,64);this.px=this.py=0}
  setTextSize(n){this.sz=n}setTextColor(c){this.fc=this.col(c)}setCursor(x,y){this.px=x;this.py=y}
- print(v){const g=this.g;g.font=10*this.sz+'px monospace';g.textBaseline='top';String(fmt(v)).split('\n').forEach((ln,i)=>{if(i){this.px=0;this.py+=8*this.sz}g.fillStyle='#000';g.fillRect(this.px,this.py,ln.length*6*this.sz,8*this.sz);g.fillStyle=this.fc;g.fillText(ln,this.px,this.py);this.px+=ln.length*6*this.sz})}
+ print(v){const g=this.g;g.font=10*this.sz+'px monospace';g.textBaseline='top';String(fmt(v)).split('
+').forEach((ln,i)=>{if(i){this.px=0;this.py+=8*this.sz}g.fillStyle='#000';g.fillRect(this.px,this.py,ln.length*6*this.sz,8*this.sz);g.fillStyle=this.fc;g.fillText(ln,this.px,this.py);this.px+=ln.length*6*this.sz})}
  println(v=''){this.print(v);this.px=0;this.py+=8*this.sz}
  drawPixel(x,y,c=1){this.g.fillStyle=this.col(c);this.g.fillRect(x,y,1,1)}
  drawLine(a,b,x,y,c=1){const g=this.g;g.strokeStyle=this.col(c);g.beginPath();g.moveTo(a+.5,b+.5);g.lineTo(x+.5,y+.5);g.stroke()}
@@ -790,7 +872,8 @@ class OLED extends Screen{constructor(){super(0);this.cv=document.createElement(
  fillCircle(x,y,r,c=1){const g=this.g;g.fillStyle=this.col(c);g.beginPath();g.arc(x+.5,y+.5,r,0,7);g.fill()}}
 function oled(p,id,on,sc){const cv=$('#oc-'+id);if(!cv)return;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,64);if(!on)return;
  if(sc&&sc.cv){g.drawImage(sc.cv,0,0);return}
- const ser=$('#ser').textContent.trimEnd().split('\n').slice(-6);g.textBaseline='top';g.fillStyle='#8fe9ff';
+ const ser=$('#ser').textContent.trimEnd().split('
+').slice(-6);g.textBaseline='top';g.fillStyle='#8fe9ff';
  if(ser[0]){g.font='10px monospace';ser.forEach((r,i)=>g.fillText(r.slice(0,21),0,i*10+2));return}
  const t=performance.now()/600;g.font='bold 20px monospace';g.fillText('VOLTIX',4,6);g.font='9px monospace';g.fillText('OLED ready',4,28);
  g.strokeStyle='#8fe9ff';g.beginPath();for(let x=0;x<128;x++){const y=50+6*Math.sin(x/9+t);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
@@ -860,7 +943,8 @@ function shape(t,k,id,d,ohm,col){const c=id?`id="c-${id}" `:'',g=id?`id="i-${id}
  if(k=='disp')return P(t=='lcd'?'#a8e063':'#02040f',56,34,64,36)+`<path d="M62,44h40M62,54h30" stroke="${t=='lcd'?'#0d2a0a':'#8fe9ff'}" stroke-width="3"/>`;
  return''}
 const wst=()=>{const w=H.wf;if(!w||!BD[S.bt][6])return 0;if(!GW.on||w.s!=GW.ssid)return 1;if(w.p!=GW.pw)return 6;return performance.now()-H.wt>400+(-GW.rssi-30)*20?3:0};
-const gwlog=m=>{const e=$('#gwl');e.textContent+=m+'\n';e.scrollTop=1e9};
+const gwlog=m=>{const e=$('#gwl');e.textContent+=m+'
+';e.scrollTop=1e9};
 const nets=()=>[{s:GW.ssid,r:GW.rssi},{s:'CoffeeShop-Guest',r:-71},{s:'Neighbor_5G',r:-83}];
 const myIP=()=>H.ap?'192.168.4.1':wst()==3?'192.168.4.2':null;
 const SITES={'wes.local':{'/time':()=>({type:'application/json',body:JSON.stringify({time:new Date().toISOString()})}),'/weather':()=>({type:'application/json',body:'{"city":"VOLTIX City","temp":21.5,"humidity":48}'}),'/hello':()=>({type:'text/plain',body:'Hello from the VOLTIX virtual internet!'})}};
@@ -879,16 +963,21 @@ $('#kick').onclick=()=>{if(H.wf){H.wf=null;gwlog('Device disconnected from the g
 $('#go').onclick=()=>gatewayNavigate($('#url').value);$('#url').onkeydown=e=>{if(e.key=='Enter')gatewayNavigate(e.target.value)};
 $('#gwb').addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a){e.preventDefault();gatewayNavigate(new URL(a.getAttribute('href'),$('#url').value).href)}});
 $('#gwb').addEventListener('submit',e=>{e.preventDefault();const f=e.target;gatewayNavigate(new URL(f.getAttribute('action')||'',$('#url').value).href.split('?')[0]+'?'+new URLSearchParams(new FormData(f)))});
-$('#sin').onkeydown=e=>{if(e.key=='Enter'&&H.run){const v=e.target.value;e.target.value='';H.inb.push(...(v+'\n').split(''));out('> '+v+'\n')}};
+$('#sin').onkeydown=e=>{if(e.key=='Enter'&&H.run){const v=e.target.value;e.target.value='';H.inb.push(...(v+'
+').split(''));out('> '+v+'
+')}};
 class WebServer{constructor(){this.r={};this.nf=null;this.cur=null}
- on(u,a,b){this.r[u]=b||a}onNotFound(h){this.nf=h}begin(){H.srv=this;out('[web] server started on port 80\n');gwlog('ESP web server listening on port 80')}stop(){H.srv=0}
+ on(u,a,b){this.r[u]=b||a}onNotFound(h){this.nf=h}begin(){H.srv=this;out('[web] server started on port 80
+');gwlog('ESP web server listening on port 80')}stop(){H.srv=0}
  handleClient(){const q=H.rq.shift();if(!q||H.srv!==this)return;this.cur=q;const h=this.r[q.path]||this.nf;if(h)h();else this.send(404,'text/plain','Not found: '+q.path)}
  send(c,t,b){const q=this.cur;if(q)q.done({code:c,type:t,body:String(b===undefined?'':b)});this.cur=null}
  arg(n){return(this.cur&&this.cur.query[n])||''}hasArg(n){return!!(this.cur&&n in this.cur.query)}uri(){return this.cur?this.cur.path:''}method(){return'GET'}sendHeader(){}}
 class HTTPClient{begin(a,b){this.u=typeof a=='string'?a:b}end(){}addHeader(){}setTimeout(){}
  async GET(){if(!myIP()){this.r={code:-1,body:''};return -1}this.r=await vget(this.u);return this.r.code||-1}
  getString(){return this.r?this.r.body:''}getSize(){return this.r?this.r.body.length:0}}
-const WiFi={begin(s,p){if(!BD[S.bt][6]){out('[wifi] This board has no WiFi. Pick an ESP board.\n');return}H.wf=H.last={s,p};H.wt=performance.now();out('[wifi] connecting to '+s+'\n')},
+const WiFi={begin(s,p){if(!BD[S.bt][6]){out('[wifi] This board has no WiFi. Pick an ESP board.
+');return}H.wf=H.last={s,p};H.wt=performance.now();out('[wifi] connecting to '+s+'
+')},
  reconnect(){if(H.last){H.wf=H.last;H.wt=performance.now()}},mode(){},setHostname(){},hostname(){},disconnect(){H.wf=null},status:wst,
  localIP:()=>wst()==3?'192.168.4.2':'0.0.0.0',softAP(s){if(!BD[S.bt][6])return false;H.ap={s};gwlog('ESP started access point “'+s+'” at 192.168.4.1');$('#gwd').textContent='Access point '+s+' at 192.168.4.1';return true},softAPIP:()=>H.ap?'192.168.4.1':'0.0.0.0',
  scanNetworks:()=>nets().length,SSID:i=>i===undefined?GW.ssid:nets()[i].s,RSSI:i=>i===undefined?GW.rssi:nets()[i].r,macAddress:()=>'24:6F:28:57:45:53'};
@@ -920,13 +1009,18 @@ async function cam(on){const p=$('#camp'),v=$('#vid');
 function stop(){H.tok++;H.run=0;H.pm={};H.pv={};H.tn={};H.wf=null;cam(0);try{H.os&&H.os.stop()}catch{}H.os=null;H.gn=null;$('#run').textContent='▶ Run'}
 async function runSim(){stop();if(H.boardBurnt){toast('This microcontroller is damaged. Reset damaged parts or select a new board before running code.',1);return}const t=++H.tok;H.run=1;H.sp=+$('#sp').value;H.t0=performance.now();H.sv={};H.scr={};H.sg={};H.rq=[];H.inb=[];H.neo={};H.fl=[];H.srv=0;H.ap=null;H.last=null;S.parts.forEach(p=>p.st.burnt=0);
  $('#ser').textContent='';tab('ser');$('#run').textContent='↻ Restart';
- if(BD[S.bt][8]){cam(1);out('[cam] ESP32-CAM ready. Showing your webcam.\n')}
+ if(BD[S.bt][8]){cam(1);out('[cam] ESP32-CAM ready. Showing your webcam.
+')}
  try{H.ac=H.ac||new AudioContext();H.os=H.ac.createOscillator();H.gn=H.ac.createGain();H.gn.gain.value=0;H.os.connect(H.gn);H.gn.connect(H.ac.destination);H.os.start();H.ac.resume()}catch{}
- try{const api=mkAPI(),names=Object.keys(api),fn=new Function(...names,'"use strict";return (async()=>{'+tx($('#code').value)+'\n;return [typeof setup=="function"?setup:null,typeof loop=="function"?loop:null]})()');
+ try{const api=mkAPI(),names=Object.keys(api),fn=new Function(...names,'"use strict";return (async()=>{'+tx($('#code').value)+'
+;return [typeof setup=="function"?setup:null,typeof loop=="function"?loop:null]})()');
   const[su,lp]=await fn(...names.map(n=>api[n]));
   if(su)await su();
   while(H.tok==t&&lp){await lp();await new Promise(r=>setTimeout(r,4))}
- }catch(e){if(e!=='stop'){out('\n❌ '+(e&&e.message||e)+'\n');if(e&&e.name=='EvalError')out('This viewer blocks running code. Open W.E.S in its own tab.\n')}}}
+ }catch(e){if(e!=='stop'){out('
+❌ '+(e&&e.message||e)+'
+');if(e&&e.name=='EvalError')out('This viewer blocks running code. Open W.E.S in its own tab.
+')}}}
 function tick(now){const dt=Math.min(.05,(now-(tick.l||now))/1000);tick.l=now;solve();MN=mna(dt*(H.run?H.sp:1));
  const B=BD[S.bt],vcc=B[1],{W,f}=SO,pr=[];let fr=0;
  SO.bad.forEach(b=>pr.push(`⚡ Short circuit: ${b.m} are wired together. Remove one of those wires.`));
@@ -971,12 +1065,18 @@ function tick(now){const dt=Math.min(.05,(now-(tick.l||now))/1000);tick.l=now;so
   else if(k=='dmm'){const a=MN.V[f(id+':V')],b=MN.V[f(id+':COM')],e=$('#m-'+id);if(e)e.textContent=a!=null&&b!=null?(a-b).toFixed(2)+' V':'-- V'}
   else if(k=='seg'){const g=vv(id+':COM');['A','B','C','D','E','F','G','DP'].forEach((n,i)=>{const a=vv(id+':'+n),A=g!=null&&a!=null&&a-g>1.5,e=$('#sg'+i+'-'+id);if(e){e.setAttribute('fill-opacity',A?1:.12);e.setAttribute('filter',A?'url(#glow)':'none')}})}
   else if(k=='relay'){const a=vv(id+':IN');s.on=on&&a!=null&&a>vcc/2?1:0;ic.setAttribute('transform',`rotate(${s.on?-14:14} 74 60)`);set('s',on?(s.on?'ON':'off'):'')}
-  else if(k=='disp'){const L=p.t=='lcd',sc=H.scr[L?1:0],drw=L||oled(p,id,on,H.scr[0]),ser=$('#ser').textContent.trimEnd().split('\n').slice(L?-2:-6),rows=!on?null:sc?sc.t:ser[0]?ser:null,key=on+'|'+(rows||[]).join('\n'),esc=x=>x.replace(/[&<>]/g,m=>'&#'+m.charCodeAt(0)+';');
+  else if(k=='disp'){const L=p.t=='lcd',sc=H.scr[L?1:0],drw=L||oled(p,id,on,H.scr[0]),ser=$('#ser').textContent.trimEnd().split('
+').slice(L?-2:-6),rows=!on?null:sc?sc.t:ser[0]?ser:null,key=on+'|'+(rows||[]).join('
+'),esc=x=>x.replace(/[&<>]/g,m=>'&#'+m.charCodeAt(0)+';');
    if(p.key!==key){p.key=key;$('#sc-'+id).setAttribute('fill',on?(L?'#a8e063':'#02040f'):(L?'#3a5a2e':'#02040f'));
     $('#dt-'+id).innerHTML=!on?'':rows?rows.map((r,i)=>`<tspan x="46" y="${L?58+i*22:44+i*11}">${esc(r.slice(0,L?16:21))}</tspan>`).join(''):L?'<tspan x="46" y="58">VOLTIX LCD</tspan><tspan x="46" y="80">ready</tspan>':'<tspan x="46" y="62" font-size="18" font-weight="700">VOLTIX</tspan><tspan x="46" y="84">OLED ready</tspan>'}}});
  if(H.gn){H.gn.gain.value=H.run&&fr?.04:0;if(fr)H.os.frequency.value=fr}
- if(!H.boardBurnt){const q=S.bp.find(q=>q.k=='io'&&vv('b:'+q.l)!=null&&(vv('b:'+q.l)>vcc+.35||vv('b:'+q.l)<-.3));const conflict=SO.bad.find(b=>/\bpin\s/i.test(b.m)||/(5V|3V3).*GND|GND.*(5V|3V3)|(?:5V|3V3).*battery \+|battery \+.*(?:5V|3V3)/i.test(b.m));if(q||conflict){const pin=q?q.l:((conflict.m.match(/pin\s+([A-Z0-9]+)/i)||[])[1]||'GPIO');const voltage=q?vv('b:'+q.l):null;const reason=q?(voltage>vcc+.35?voltage.toFixed(2)+' V exceeds the '+vcc+' V GPIO limit':'negative voltage '+voltage.toFixed(2)+' V on a GPIO pin'):'power rail conflict or GPIO short circuit detected';H.boardBurnt={pin,voltage,reason};H.fl.push({t:((performance.now()-H.t0)*H.sp/1000).toFixed(2),name:BD[S.bt][0],id:'board',msg:reason+' at '+pin,tip:'Disconnect the fault, then use Reset damaged parts to replace the virtual microcontroller.'});out('\n[hardware fault] '+BD[S.bt][0]+' damaged at '+pin+': '+reason+'.\n');H.run=0;H.tok++;$('#run').textContent='▶ Run';toast('Microcontroller damaged: '+reason,1)}}const boardGroup=$('#g-b');if(boardGroup){boardGroup.classList.toggle('board-burnt',!!H.boardBurnt);if(H.boardBurnt&&!boardGroup.querySelector('.vx-board-fault'))boardGroup.insertAdjacentHTML('beforeend','<g class="vx-board-fault" pointer-events="none"><rect x="12" y="85" width="276" height="50" rx="7" fill="#111814" fill-opacity=".94" stroke="#d97757" stroke-width="1.5"/><text x="150" y="105" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd2c2">MICROCONTROLLER DAMAGED</text><text x="150" y="121" text-anchor="middle" font-size="9" fill="#e5b5a5">Disconnect fault · reset hardware</text></g>')}if(H.boardBurnt)pr.push('Microcontroller damaged at '+H.boardBurnt.pin+'. Disconnect the fault and use Reset damaged parts.');const ws=wst();if(ws!==H.ws){H.ws=ws;const g=m=>$('#gwl').textContent+=m+'\n';
-  if(ws==3){g(`${B[0]} joined “${GW.ssid}” as 192.168.4.2`);$('#gwd').textContent=`1 device: ${B[0]} at 192.168.4.2`;out('[wifi] connected\n')}
+ if(!H.boardBurnt){const q=S.bp.find(q=>q.k=='io'&&vv('b:'+q.l)!=null&&(vv('b:'+q.l)>vcc+.35||vv('b:'+q.l)<-.3));const conflict=SO.bad.find(b=>/\bpin\s/i.test(b.m)||/(5V|3V3).*GND|GND.*(5V|3V3)|(?:5V|3V3).*battery \+|battery \+.*(?:5V|3V3)/i.test(b.m));if(q||conflict){const pin=q?q.l:((conflict.m.match(/pin\s+([A-Z0-9]+)/i)||[])[1]||'GPIO');const voltage=q?vv('b:'+q.l):null;const reason=q?(voltage>vcc+.35?voltage.toFixed(2)+' V exceeds the '+vcc+' V GPIO limit':'negative voltage '+voltage.toFixed(2)+' V on a GPIO pin'):'power rail conflict or GPIO short circuit detected';H.boardBurnt={pin,voltage,reason};H.fl.push({t:((performance.now()-H.t0)*H.sp/1000).toFixed(2),name:BD[S.bt][0],id:'board',msg:reason+' at '+pin,tip:'Disconnect the fault, then use Reset damaged parts to replace the virtual microcontroller.'});out('
+[hardware fault] '+BD[S.bt][0]+' damaged at '+pin+': '+reason+'.
+');H.run=0;H.tok++;$('#run').textContent='▶ Run';toast('Microcontroller damaged: '+reason,1)}}const boardGroup=$('#g-b');if(boardGroup){boardGroup.classList.toggle('board-burnt',!!H.boardBurnt);if(H.boardBurnt&&!boardGroup.querySelector('.vx-board-fault'))boardGroup.insertAdjacentHTML('beforeend','<g class="vx-board-fault" pointer-events="none"><rect x="12" y="85" width="276" height="50" rx="7" fill="#111814" fill-opacity=".94" stroke="#d97757" stroke-width="1.5"/><text x="150" y="105" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd2c2">MICROCONTROLLER DAMAGED</text><text x="150" y="121" text-anchor="middle" font-size="9" fill="#e5b5a5">Disconnect fault · reset hardware</text></g>')}if(H.boardBurnt)pr.push('Microcontroller damaged at '+H.boardBurnt.pin+'. Disconnect the fault and use Reset damaged parts.');const ws=wst();if(ws!==H.ws){H.ws=ws;const g=m=>$('#gwl').textContent+=m+'
+';
+  if(ws==3){g(`${B[0]} joined “${GW.ssid}” as 192.168.4.2`);$('#gwd').textContent=`1 device: ${B[0]} at 192.168.4.2`;out('[wifi] connected
+')}
   else{$('#gwd').textContent='No devices connected';if(ws==1)g('Network not found. Check the network name.');if(ws==6)g('Wrong password.')}}
  S.bp.forEach(q=>{if(q.k!='io')return;const e=document.querySelector(`[data-pin="b:${q.l}"]`),v=vv('b:'+q.l),hi=v!=null&&v>vcc/2;if(e){e.style.stroke=hi?'#86efac':'';e.style.strokeWidth=hi?'3.5':''}});
  const tp=$('#tip');if(H.hp){const v=vv(H.hp),r=$('#cvw').getBoundingClientRect();tp.hidden=false;tp.textContent=H.hp.split(':')[1]+' · '+pinRole(H.hp.split(':')[1])+' · '+(v==null?'floating':v.toFixed(2)+' V');tp.style.left=H.mx-r.left+14+'px';tp.style.top=H.my-r.top+14+'px'}else tp.hidden=true;
@@ -987,7 +1087,8 @@ function tick(now){const dt=Math.min(.05,(now-(tick.l||now))/1000);tick.l=now;so
  if(!H.mt||now-H.mt>300){H.mt=now;if(!$('#meas').hidden)$('#meas').innerHTML=measHTML();if(!$('#diag').hidden)$('#diag').innerHTML=diagHTML(pr)}
  sig(vcc);
  const bs=SO.bad.map(b=>b.r).join();if(bs!==H.bs){H.bs=bs;drawWires()}
- const ps=pr.join('\n');if(ps!==lastPR){lastPR=ps;$('#prob').innerHTML=pr.map(x=>`<div>${x}</div>`).join('');$('#prob').hidden=!pr.length}
+ const ps=pr.join('
+');if(ps!==lastPR){lastPR=ps;$('#prob').innerHTML=pr.map(x=>`<div>${x}</div>`).join('');$('#prob').hidden=!pr.length}
  const gd=!S.parts.length?'Step 1: add a part from the list on the left, or load an example.':!S.wires.length?'Step 2: click one pin, then another pin, to connect them with a wire.':lastPR?'Fix the red problems below. VOLTIX tells you what is wrong and how to fix it.':!H.run?'Step 3: press Run. It starts instantly.':'Running. Click buttons, drag sliders and watch the Serial tab.',e=$('#guide');
  e.hidden=!$('#bm').checked;if(e.textContent!=gd)e.textContent=gd}
 function connect(a,b){if(a==b)return;if(a[0]!='b'&&a.split(':')[0]==b.split(':')[0])return toast('Both ends are on the same part. Connect to something else.',1);
@@ -1029,7 +1130,9 @@ window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!/I
 $('#del').onclick=()=>{if(!S.sel||S.sel=='b')return toast('Click a part first, then press Delete part.');const id=S.sel;S.parts=S.parts.filter(p=>p.id!=id);S.wires=S.wires.filter(w=>!w.a.startsWith(id+':')&&!w.b.startsWith(id+':'));S.sel=null;draw()};
 $('#clr').onclick=()=>{stop();S.parts=[];S.wires=[];S.sel=null;draw()};
 $('#run').onclick=runSim;$('#stop').onclick=stop;
-$('#lib').onclick=()=>{tab('ser');out('Built-in libraries: Servo.h, DHT.h, WiFi.h\nMath helpers: map, constrain, random, sin, cos, sqrt, pow, abs, min, max\n')};
+$('#lib').onclick=()=>{tab('ser');out('Built-in libraries: Servo.h, DHT.h, WiFi.h
+Math helpers: map, constrain, random, sin, cos, sqrt, pow, abs, min, max
+')};
 function tab(t){['code','ser','gw','sig','meas','diag'].forEach(x=>$('#'+(x=='code'?'ed':x)).hidden=x!=t);$('#sin').hidden=t!='ser';$('#lint').hidden=t!='code';if(t=='code')lnu();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 $('#ss').oninput=e=>GW.ssid=e.target.value;$('#pw').oninput=e=>GW.pw=e.target.value;$('#code').oninput=save;
@@ -1046,7 +1149,12 @@ const cats=[...new Set(Object.values(PT).map(d=>d[1]))];
 $('#pal').insertAdjacentHTML('beforeend',cats.map(c=>`<h4><span>${c}</span><small>${Object.values(PT).filter(d=>d[1]==c).length} PARTS</small></h4><div class="gr">`+Object.entries(PT).filter(([k,d])=>d[1]==c&&!/^led[rgbywopk]$/.test(k)).map(([k,d])=>`<button data-add="${k}" title="Add ${d[0]} to workspace"><span class="vx-part-thumb"><svg viewBox="52 22 72 62" width="32" height="28">${shape(k,d[4],null,d)}</svg></span><span class="vx-part-name">${d[0]}</span><span class="vx-part-add">＋</span></button>`).join('')+'</div>').join(''));
 $('#pal').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b){addPart(b.dataset.add);draw()}});
 $('#q').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('[data-add]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))};
-layout();S.bt='uno';$('#bd').value='uno';S.parts=[];S.wires=[];S.n=0;S.sel=null;$('#code').value='void setup() {\n}\n\nvoid loop() {\n}\n';draw();lnu();fit();
+layout();S.bt='uno';$('#bd').value='uno';S.parts=[];S.wires=[];S.n=0;S.sel=null;$('#code').value='void setup() {
+}
+
+void loop() {
+}
+';draw();lnu();fit();
 (function frame(t){tick(t);requestAnimationFrame(frame)})(performance.now());
 </script>
 <script src="assets/js/02-app-router-and-catalogs.js?v=20261026-ai-recovery-fix"></script>
@@ -1100,4 +1208,5 @@ layout();S.bt='uno';$('#bd').value='uno';S.parts=[];S.wires=[];S.n=0;S.sel=null;
 <script src="assets/js/26-navigation-ux.js?v=20261110-navigation-ux"></script>
 <script src="assets/js/27-menu-behavior.js?v=20261110-builder-menus"></script><script src="assets/js/28-hardware-component-renderer.js?v=20261120-natural-pcb-v2"></script><script src="assets/js/29-builder-and-sensor-lab.js?v=20261127-ultrasonic-controls"></script><script src="assets/js/30-component-inspector.js?v=20261127-manual-controls-dock-fix"></script><script src="assets/js/31-physical-component-layouts.js?v=20261120-physical-components-v4"></script>
 <script src="assets/js/32-wire-ux.js?v=20261120-wire-ux"></script><script src="assets/js/33-component-atlas.js?v=20261120-atlas"></script>
-<script src="assets/js/34-3d-navigation-polish.js?v=20261120-3d-nav"></script>\n<script src="assets/js/35-teaching-guide.js?v=20261209-presenter-mode"></script></body></html>
+<script src="assets/js/34-3d-navigation-polish.js?v=20261120-3d-nav"></script>
+<script src="assets/js/35-teaching-guide.js?v=20261209-presenter-mode"></script></body></html>

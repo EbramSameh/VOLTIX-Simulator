@@ -21,6 +21,21 @@
   @media(max-width:700px){#vx-builder-dock{position:relative;left:auto;top:auto;margin:6px;max-width:calc(100% - 12px)}#vx-sensor-panel{position:relative;right:auto;bottom:auto;width:auto;max-height:240px;margin:6px}}
 
 
+    #vx-sensor-panel .vx-dht-control{display:grid;gap:13px;margin-top:10px}
+  #vx-sensor-panel .vx-dht-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #vx-sensor-panel .vx-dht-readouts>div{padding:11px;border:1px solid #30495a;border-radius:10px;background:#142431}
+  #vx-sensor-panel .vx-dht-readouts span{display:block;font:10px Inter,sans-serif;letter-spacing:.08em;color:#9eb4c5}
+  #vx-sensor-panel .vx-dht-readouts strong{display:block;margin-top:5px;font:700 25px 'JetBrains Mono',monospace;color:#67e0d5}
+  #vx-sensor-panel .vx-dht-readouts small{font:500 12px Inter,sans-serif;color:#a8bdcd;margin-left:3px}
+  #vx-sensor-panel .vx-dht-field{display:grid;gap:7px}
+  #vx-sensor-panel .vx-dht-field label{margin:0;color:#d4e1eb;font-size:12px}
+  #vx-sensor-panel .vx-dht-field input[type=range]{width:100%;height:7px;accent-color:#54d7ce;cursor:pointer}
+  #vx-sensor-panel .vx-dht-number{display:flex;align-items:center;justify-content:space-between;color:#91a7b8;font-size:10px}
+  #vx-sensor-panel .vx-dht-number input{width:78px;padding:7px 8px;background:#0d1721;border:1px solid #3a4e60;border-radius:7px;color:#eaf5fb;font:12px 'JetBrains Mono',monospace;text-align:right}
+  #vx-sensor-panel .vx-dht-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  #vx-sensor-panel .vx-dht-presets button{padding:8px 4px;border-radius:8px;background:#172633;border-color:#354c5e;color:#c9d9e6;font:600 10px Inter,sans-serif}
+  #vx-sensor-panel .vx-dht-presets button:hover{border-color:#54d7ce;background:#1a3940}
+  #vx-sensor-panel .vx-dht-hint{margin:0;font-size:10px;color:#8299ab}
   #vx-sensor-panel .vx-us-control{display:grid;gap:12px;margin-top:8px}
   #vx-sensor-panel .vx-us-readout{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid #30495a;border-radius:12px;background:linear-gradient(135deg,#132634,#17232e)}
   #vx-sensor-panel .vx-us-label{font:10px Inter,sans-serif;letter-spacing:.11em;color:#9eb4c5}
@@ -64,6 +79,14 @@
       else if(p.k==='us')fallback.push({k:'v',l:'Distance (cm)',t:'rng',min:2,max:400,step:1});
     }
     const list=controls.length?controls:fallback;
+    if(p.k==='dht'){
+      const tc=controls.find(c=>c.k==='v'),hc=controls.find(c=>c.k==='v2'),tmin=tc?.min??-40,tmax=tc?.max??80,tstep=tc?.step??1,hmin=hc?.min??0,hmax=hc?.max??100,hstep=hc?.step??1;
+      const temp=Math.max(tmin,Math.min(tmax,Number(p.st.v??25))),humidity=Math.max(hmin,Math.min(hmax,Number(p.st.v2??50)));
+      host.innerHTML='<div class="vx-dht-control"><div class="vx-dht-readouts"><div><span>TEMPERATURE</span><strong id="vx-dht-temp-value">'+temp+'<small>°C</small></strong></div><div><span>HUMIDITY</span><strong id="vx-dht-humidity-value">'+humidity+'<small>%</small></strong></div></div><div class="vx-dht-field"><label for="vx-dht-temp">Temperature</label><input id="vx-dht-temp" type="range" min="'+tmin+'" max="'+tmax+'" step="'+tstep+'" value="'+temp+'"><div class="vx-dht-number"><span>'+tmin+' to '+tmax+' °C</span><input id="vx-dht-temp-number" type="number" min="'+tmin+'" max="'+tmax+'" step="'+tstep+'" value="'+temp+'"></div></div><div class="vx-dht-field"><label for="vx-dht-humidity">Relative humidity</label><input id="vx-dht-humidity" type="range" min="'+hmin+'" max="'+hmax+'" step="'+hstep+'" value="'+humidity+'"><div class="vx-dht-number"><span>'+hmin+' to '+hmax+' %</span><input id="vx-dht-humidity-number" type="number" min="'+hmin+'" max="'+hmax+'" step="'+hstep+'" value="'+humidity+'"></div></div><div class="vx-dht-presets"><button type="button" data-dht-temp="22" data-dht-humidity="40">Room</button><button type="button" data-dht-temp="28" data-dht-humidity="65">Warm</button><button type="button" data-dht-temp="32" data-dht-humidity="85">Hot & humid</button></div><p class="vx-dht-hint">Adjust either slider or enter an exact value. Changes update the simulated sensor immediately.</p></div>';
+      const setDht=(key,value)=>{const isTemp=key==='v',min=isTemp?tmin:hmin,max=isTemp?tmax:hmax,n=Math.max(min,Math.min(max,Number(value)||0));p.st[key]=n;const slider=host.querySelector(isTemp?'#vx-dht-temp':'#vx-dht-humidity'),number=host.querySelector(isTemp?'#vx-dht-temp-number':'#vx-dht-humidity-number'),readout=host.querySelector(isTemp?'#vx-dht-temp-value':'#vx-dht-humidity-value');if(slider)slider.value=n;if(number)number.value=n;if(readout)readout.innerHTML=n+(isTemp?'<small>°C</small>':'<small>%</small>');if(typeof save==='function')try{save()}catch(e){}};
+      [['#vx-dht-temp','v'],['#vx-dht-temp-number','v'],['#vx-dht-humidity','v2'],['#vx-dht-humidity-number','v2']].forEach(([selector,key])=>{const el=host.querySelector(selector);el.addEventListener('input',e=>setDht(key,e.target.value));el.addEventListener('change',e=>setDht(key,e.target.value))});
+      host.querySelectorAll('[data-dht-temp]').forEach(btn=>btn.addEventListener('click',()=>{setDht('v',btn.dataset.dhtTemp);setDht('v2',btn.dataset.dhtHumidity)}));return;
+    }
     if(p.k==='us'){
       const current=Math.max(2,Math.min(400,Number(p.st.v??100)));
       const zone=current<20?'Very close':current<80?'Near target':current<200?'Mid range':'Far target';

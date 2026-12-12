@@ -27,4 +27,5 @@
  const observer=new MutationObserver(queue);observer.observe(pc,{childList:true,subtree:true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.preventDefault();close();}});
  root.hidden=true;toggle.disabled=false;toggle.textContent='Edit selected';
+ window.VOLTIXInspector={openFor(id){selectedId=id;open=true;render();},close(){close();},refresh:queue};
 })();

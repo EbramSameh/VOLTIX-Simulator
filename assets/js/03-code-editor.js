@@ -27,7 +27,7 @@ window.hlu=()=>{const src=$('#code').value,vt=varTypes(src),dc=decl(src);
    else if(dm){const T=vt[dm[1]],L=T&&MEM[T];c=L?(L.includes(id)?'hf':'he'):''}
    else if(GLOB.includes(id))c='hf';else if(next)c='hu';
    return c?`<span class='${c}'>${id}</span>`:id}
-  return esc2(ot)});$('#hl').scrollTop=$('#code').scrollTop;$('#hl').scrollLeft=$('#code').scrollLeft;lintUpd()};
+  return esc2(ot)});const editor=$('#cw');if(editor)editor.classList.toggle('vx-has-highlighting',src.length>0);$('#hl').scrollTop=$('#code').scrollTop;$('#hl').scrollLeft=$('#code').scrollLeft;lintUpd()};
 function lintUpd(){
  const src=$('#code').value,vt=varTypes(src),res=[];
  const lines=src.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'""').split('\n');

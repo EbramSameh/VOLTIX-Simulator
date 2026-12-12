@@ -153,9 +153,9 @@
     const t=p.t,k=p.k;
     // Most module artwork already contains its own PCB. L298N is drawn here
     // because its terminal blocks and separated control header need a custom layout.
-    if(t!=='l298')return '';
     const green=['l298','tb6612','relay','mpu6050','adxl345','bmp280','ina219','bme280','sht31','rtc','ads','dac','pca','qmc','tcs','apds','vl53','max30','gps','hc05','rfid','nrf','lora','max485','hx711','sdc','neo','aicam','pir','ir','flame','touch','hall','soil','soilc','rain','wlevel','turb','tds','mq135','ph','vsens','uvs','ecg','eeg','emg','snd','sndl','lux','press','vibs','loadc','fsr','flex','lcd','oled','seg7','step28','lm2596','mt3608','ams1117','lm7805','joy','enc','keypad'];
     if(!green.includes(t)&&!moduleKinds.has(k))return '';
+    if(t!=='l298'&&!green.includes(t)&&!moduleKinds.has(k))return '';
     const fill=t==='l298'||t==='tb6612'?'#176b48':t==='a4988'||t==='drv8825'?'#9f2630':t==='lm2596'||t==='mt3608'?'#175aa3':t==='relay'?'#1766b8':'#176344';
     const corners=[[12,12],[w-12,12],[12,h-12],[w-12,h-12]].map(([x,y])=>screw(x,y)).join('');
     let extra='';
@@ -200,7 +200,7 @@
       <rect class="pb" data-drag="${id}" width="${w}" height="${h}" rx="${isThrough(p)?7:9}"/>
       ${pcb}
       <text x="12" y="17" class="t vx-part-title">${esc(title)}</text>
-      <g class="vx-part-art" pointer-events="none" transform="translate(${Math.max(0,(w-144)/2)},${Math.max(12,(h-104)/2)})">${art}</g>
+      <g class="vx-part-art" pointer-events="none" transform="translate(${t==='l298'?0:Math.max(0,(w-144)/2)},${t==='l298'?0:Math.max(12,(h-104)/2)})">${art}</g>
       ${labelsMarkup}${controls}
       <text id="s-${id}" x="${w/2}" y="${h-24}" text-anchor="middle" class="ps"></text>
     </g>`;

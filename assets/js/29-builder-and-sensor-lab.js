@@ -60,8 +60,13 @@
   const dock=document.createElement('div');dock.id='vx-builder-dock';
   dock.innerHTML='<button id="vx-wire-help" class="active">Wire: click pin → pin</button><button id="vx-auto-wire">Auto-wire selected</button><button id="vx-undo-wire">Undo wire</button><button id="vx-clear-wires">Clear wires</button><span id="vx-builder-status">Select a pin to begin wiring.</span>';
   const panel=document.createElement('section');panel.id='vx-sensor-panel';
-  panel.innerHTML='<div class="vx-sensor-head"><h3>Sensor controls</h3><button id="vx-sensor-close">Close</button></div><p>Select a sensor on the workspace to adjust its simulated input.</p><div id="vx-sensor-controls"></div>';
-  root.append(dock,panel);
+  panel.innerHTML='<div class="vx-sensor-head"><h3>Sensor controls</h3><button id="vx-sensor-close">Close</button></div><p>Select a sensor, then open Edit selected in the workspace toolbar to adjust its simulated input.</p><div id="vx-sensor-controls"></div>';
+  root.append(dock);
+  const inspector=$('#props');
+  if(inspector){
+    panel.classList.add('vx-inspector-sensor-panel');
+    inspector.append(panel);
+  }else root.append(panel);
   const status=t=>{const e=$('#vx-builder-status');if(e)e.textContent=t};
   const sensorTypes=()=>Object.keys(PT).filter(t=>/sensor|camera|biomedical|liquid|soil/i.test(PT[t][1]||'')||['pot','ldr','ntc','soil','gas','snd','pir','aicam','ir','flame','touch','hall','us','dht11','dht22','loadc','fsr','flex','rain','vibs','mpu6050','adxl345','bmp280','ina219','tmp36','lm35','acs712','vsens','uvs','ph','max30','emg','eeg','ecg','turb','tds','soilc','wlevel','mq135','sndl','lux','press','hallx','tcs','apds','qmc','npk'].includes(t));
   const isSensor=p=>!!p&&sensorTypes().includes(p.t);

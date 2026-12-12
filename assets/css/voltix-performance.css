@@ -6,6 +6,8 @@ button,.button,.card,.vx-card,.vx-workbar,.vx-run-controls,#pal,#vx-app-sidebar,
 button,.card,.vx-card,a,.pg{transition-duration:.12s!important;animation-duration:.12s!important}
 #cv [filter],#cvw [filter]{filter:none!important}
 #v3d canvas{image-rendering:auto}
+/* Keep code editable and visible when the syntax-highlighting layer fails to initialise. */
+#rp #cw:not(.vx-has-highlighting) #code{color:#e8eef4!important;-webkit-text-fill-color:#e8eef4!important}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }

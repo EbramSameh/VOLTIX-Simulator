@@ -185,6 +185,7 @@
     const d=PT[p.t],k=p.k,id=p.id,[w,h]=dimensions(p),sl=k==='dht'?['v','v2']:(k==='an'||k==='us')?['v']:[],labels=pinsOf(p);
     p.w=w;p.h=h;p.key=null;
     const isBoard=p.k==='piboard';
+    const boardModule=(moduleKinds.has(k)||!!side[t])&&!['us','dht11','dht22','servo','tmp36','lm35','pot'].includes(t);
     const art=isBoard?`<rect x="25" y="28" width="250" height="165" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
       <rect x="46" y="48" width="70" height="54" rx="5" fill="#0f172a" stroke="#94a3b8"/><text x="81" y="70" text-anchor="middle" font-size="8" fill="#cbd5e1">Broadcom</text><text x="81" y="83" text-anchor="middle" font-size="8" fill="#cbd5e1">SoC</text>
       <rect x="140" y="48" width="52" height="42" rx="4" fill="#111827" stroke="#94a3b8"/><rect x="201" y="48" width="54" height="42" rx="4" fill="#111827" stroke="#94a3b8"/>
@@ -196,7 +197,7 @@
     const title=k==='res'?fmtOhm(p.st.ohm||220):k==='bat'?(p.st.volt||5)+' V supply':d[0];
     const controls=sl.map((s,i)=>`<foreignObject x="12" y="${h-28-(sl.length-1-i)*24}" width="114" height="22"><input type="range" min="0" max="100" value="${Math.round(p.st[s]*100)}" data-p="${id}" data-s="${s}" title="${s==='v2'?'Humidity':k==='dht'?'Temperature':k==='us'?'Distance':'Level'}"/></foreignObject>`).join('');
     const labelsMarkup=pinMarkup(p,w,h);
-    return `<g id="g-${id}" class="${S.sel===id?'sel':''} vx-physical-part" transform="translate(${p.x},${p.y})">
+    return `<g id="g-${id}" class="${S.sel===id?'sel':''} vx-physical-part ${boardModule?'vx-board-module':'vx-component-package'}" transform="translate(${p.x},${p.y})">
       <rect class="pb" data-drag="${id}" width="${w}" height="${h}" rx="${isThrough(p)?7:9}"/>
       ${pcb}
       <text x="12" y="17" class="t vx-part-title">${esc(title)}</text>
@@ -208,7 +209,9 @@
   const style=document.createElement('style');
   style.textContent=`
     #pl .vx-physical-part{filter:drop-shadow(0 5px 6px #0008)}
-    #pl .vx-physical-part .pb{fill:#202a35;stroke:#758596;stroke-width:1.3}
+    #pl .vx-physical-part .pb{fill:transparent;stroke:transparent;stroke-width:1.3}
+    #pl .vx-physical-part.vx-board-module .pb{fill:#172838;stroke:#8aa0b3}
+    #pl .vx-physical-part.vx-component-package .pb{fill:transparent;stroke:transparent}
     #pl .vx-physical-part:hover .pb{stroke:#54d6c5;stroke-width:1.9}
     #pl .vx-physical-part.sel .pb{stroke:#54d6c5;stroke-width:2.2}
     #pl .vx-physical-part .vx-pin-lead{stroke:#d5b46a;stroke-width:2.5;stroke-linecap:round}

@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="assets/css/voltix-ui-reference-refresh.css?v=20261120-monochrome-v4">
 <link rel="stylesheet" href="assets/css/voltix-studio-redesign.css?v=20261120-pages-fix1">
 <link rel="stylesheet" href="assets/css/voltix-teaching-guide.css?v=20261209-presenter-mode">
-<link rel="stylesheet" href="assets/css/voltix-performance.css?v=20261209-lightweight">
+<link rel="stylesheet" href="assets/css/voltix-performance.css?v=20261212-code-fallback-v1">
 <style id="voltix-dht-search-ux">#pal #q{position:sticky;top:0;z-index:5;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;border:1px solid #35435a;border-radius:10px;background:#101a27;color:#f4f7fb;font-size:13px;outline:none}#pal #q:focus{border-color:#5b9bdb;box-shadow:0 0 0 3px #3985c522}#pal h4[hidden],#pal [data-add][hidden]{display:none!important}#vx-search-empty{padding:18px 12px;color:#aab8ca;font-size:12px;line-height:1.5;border:1px dashed #35435a;border-radius:10px;margin-top:12px}#props #pc .vx-dht-controls{display:grid;gap:9px;margin:12px 0 15px;padding:13px;border:1px solid #35465b;border-radius:12px;background:linear-gradient(145deg,#142235,#101923)}.vx-dht-heading{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:#9eb2c9;font-weight:700}.vx-dht-reading{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#c5d2e0}.vx-dht-reading strong{font-size:16px;color:#f3f7fc;font-variant-numeric:tabular-nums}.vx-dht-range{width:100%;accent-color:#58a6e7;cursor:pointer;margin:0}.vx-dht-hints{display:flex;justify-content:space-between;color:#8092a7;font-size:10px;margin-top:-5px}#pl foreignObject{display:none!important}</style></head><body data-r="home">
 <aside id="vx-app-sidebar" aria-label="VOLTIX page navigation"><a class="vx-brand" href="#" data-go="home"><img src="assets/voltix-brand.svg?v=20261109-teal-mark" alt=""><span><strong>VOLTIX</strong><small>ENGINEERING STUDIO</small></span></a><div class="vx-nav-caption">Start</div><nav class="vx-page-nav"><button type="button" data-go="home"><span class="vx-nav-icon">⌂</span>Overview</button></nav><div class="vx-nav-caption">Build</div><nav class="vx-page-nav"><button type="button" data-go="sim"><span class="vx-nav-icon">▦</span>Circuit simulator</button><button type="button" data-go="parts"><span class="vx-nav-icon">▤</span>Component library</button></nav><div class="vx-nav-caption">Explore</div><nav class="vx-page-nav"><button type="button" data-go="ai"><span class="vx-nav-icon">⌘</span>AI Lab</button><button type="button" data-go="pi"><span class="vx-nav-icon">▣</span>Raspberry Pi</button><button type="button" data-go="challenge"><span class="vx-nav-icon">◇</span>Challenges</button></nav><div class="vx-nav-caption">More</div><nav class="vx-page-nav"><button type="button" data-go="about"><span class="vx-nav-icon">ⓘ</span>About VOLTIX</button></nav><div class="vx-side-footer">Build. Test. Understand.<br>Engineering tools in your browser.</div></aside><div id="vx-nav-backdrop" data-vx-close-nav></div><nav id="top" class="vx-pages-top" aria-label="Main navigation">
   <a class="tb" href="#" data-go="home" aria-label="VOLTIX Simulator home">
@@ -705,7 +705,17 @@ function drawWires(){const bad=new Set(SO.bad.map(b=>b.r));
  $('#wl').innerHTML=S.wires.map((w,i)=>{const a=pp(w.a),b=pp(w.b),da=dv(w.a),db=dv(w.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,lane=((i%11)-5)*5+Math.floor(i/11)*2.5,nx=-dy/len,ny=dx/len;
  const c1x=a.x+da[0]+nx*lane,c1y=a.y+da[1]+ny*lane,c2x=b.x+db[0]+nx*lane,c2y=b.y+db[1]+ny*lane;
  return`<path class="wire" data-w="${i}" stroke="${bad.has(SO.f(w.a))?'#ff3b6b':w.c}" d="M${a.x},${a.y}C${c1x},${c1y} ${c2x},${c2y} ${b.x},${b.y}"/>`}).join('')}
-function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(drawPart).join('');drawWires();save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
+function renderPartSafely(p){
+ try{return drawPart(p)}
+ catch(error){
+  console.warn('VOLTIX component rendering failed:',p&&p.t,error);
+  const x=Number.isFinite(Number(p&&p.x))?Number(p.x):0,y=Number.isFinite(Number(p&&p.y))?Number(p.y):0;
+  const w=Math.max(110,Math.min(360,Number(p&&p.w)||144)),h=Math.max(82,Math.min(260,Number(p&&p.h)||112));
+  const key=p&&p.t,label=String((typeof PT!=='undefined'&&PT[key]&&PT[key][0])||key||'Component').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return `<g class="vx-render-fallback" transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="9" fill="#17191d" stroke="#ff7043" stroke-width="2"/><text x="12" y="21" fill="#ff987a" font-size="10">Component preview unavailable</text><text x="12" y="42" fill="#eef1f4" font-size="10">${label}</text></g>`;
+ }
+}
+function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(renderPartSafely).join('');try{drawWires()}catch(error){console.warn('VOLTIX wire rendering failed:',error);$('#wl').innerHTML=''}save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
 const U=[];let UR=0;
 function snap(){if(UR)return;const j=JSON.stringify({bt:S.bt,parts:S.parts,wires:S.wires,bx:S.bx,by:S.by,n:S.n});if(U[U.length-1]!==j){U.push(j);if(U.length>60)U.shift()}}
 function undo(){if(U.length<2)return toast('Nothing to undo.');U.pop();UR=1;Object.assign(S,JSON.parse(U[U.length-1]));S.sel=null;layout();$('#bd').value=S.bt;draw();UR=0;toast('Undone')}
@@ -1050,7 +1060,7 @@ layout();S.bt='uno';$('#bd').value='uno';S.parts=[];S.wires=[];S.n=0;S.sel=null;
 (function frame(t){tick(t);requestAnimationFrame(frame)})(performance.now());
 </script>
 <script src="assets/js/02-app-router-and-catalogs.js?v=20261209-smart-search-v3"></script>
-<script src="assets/js/03-code-editor.js?v=20261026-editor-fix"></script>
+<script src="assets/js/03-code-editor.js?v=20261212-code-fallback-v1"></script>
 <script src="assets/js/04-component-menu-and-wiring.js?v=20261209-search-rank-v4"></script>
 <script src="assets/js/05-raspberry-pi-targets.js"></script>
 <script src="assets/js/06-3d-view.js?v=20261120-studio-3d-v2"></script>

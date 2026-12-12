@@ -181,7 +181,7 @@
     else if(t==='lm7805'||t==='ams1117')extra=`<rect x="56" y="34" width="56" height="42" rx="5" fill="#222a32" stroke="#8c969e"/><text x="84" y="59" text-anchor="middle" font-size="8" fill="#dce6ee">${t.toUpperCase()}</text>`;
     return `<rect x="3" y="3" width="${w-6}" height="${h-6}" rx="7" fill="${fill}" stroke="#8ba29a" stroke-width="1.5"/><rect x="7" y="7" width="${w-14}" height="${h-14}" rx="5" fill="url(#gl)" opacity=".18"/>${corners}${extra}`;
   }
-  function drawPart(p){
+  drawPart=function(p){
     const t=p.t,d=PT[t],k=p.k,id=p.id,[w,h]=dimensions(p),sl=k==='dht'?['v','v2']:(k==='an'||k==='us')?['v']:[],labels=pinsOf(p);
     p.w=w;p.h=h;p.key=null;
     const isBoard=p.k==='piboard';
@@ -205,7 +205,7 @@
       ${labelsMarkup}${controls}
       <text id="s-${id}" x="${w/2}" y="${h-24}" text-anchor="middle" class="ps"></text>
     </g>`;
-  }
+  };
   const style=document.createElement('style');
   style.textContent=`
     #pl .vx-physical-part{filter:drop-shadow(0 5px 6px #0008)}

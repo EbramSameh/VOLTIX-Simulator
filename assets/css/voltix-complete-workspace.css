@@ -74,3 +74,7 @@ body[data-r="sim"] #top.vx-pages-top .vx-page-heading{display:none!important}
  #vx-builder-dock button{min-height:32px!important;padding:6px 8px!important}
  #vx-builder-status{display:none!important}
 }
+
+/* Discrete packages (LEDs, resistors, servos, etc.) must not inherit a generic PCB backplate. */
+#pl .vx-physical-part.vx-component-package .pb{fill:transparent!important;stroke:transparent!important}
+#pl .vx-physical-part.vx-board-module .pb{fill:#172838!important;stroke:#8aa0b3!important}

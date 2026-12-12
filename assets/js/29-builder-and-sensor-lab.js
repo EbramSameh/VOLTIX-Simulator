@@ -60,7 +60,7 @@
   const dock=document.createElement('div');dock.id='vx-builder-dock';
   dock.innerHTML='<button id="vx-wire-help" class="active">Wire: click pin → pin</button><button id="vx-auto-wire">Auto-wire selected</button><button id="vx-undo-wire">Undo wire</button><button id="vx-clear-wires">Clear wires</button><span id="vx-builder-status">Select a pin to begin wiring.</span>';
   const panel=document.createElement('section');panel.id='vx-sensor-panel';
-  panel.innerHTML='<div class="vx-sensor-head"><h3>Sensor controls</h3><button id="vx-sensor-close">Close</button></div><p>Select a sensor, then open Edit selected in the workspace toolbar to adjust its simulated input.</p><div id="vx-sensor-controls"></div>';
+  panel.innerHTML='<div class="vx-sensor-head"><h3>Sensor controls</h3><button id="vx-sensor-close">Close</button></div><p>Adjust the selected sensor. Changes are applied to the simulation immediately.</p><div id="vx-sensor-controls"></div>';
   root.append(dock);
   const inspector=$('#props');
   if(inspector){
@@ -74,6 +74,7 @@
     const host=$('#vx-sensor-controls'),p=typeof S!=='undefined'&&S.sel&&S.parts.find(x=>x.id===S.sel);
     if(!isSensor(p)){panel.classList.remove('open');return}
     panel.classList.add('open');
+    if(window.VOLTIXInspector&&typeof window.VOLTIXInspector.openFor==='function')window.VOLTIXInspector.openFor(p.id);
     const controls=(PR[p.t]||[]).filter(c=>['rng','num','sel','ohm','si'].includes(c.t));
     const fallback=[];
     if((p.k==='an'||p.k==='sx'||p.k==='vis')&&!AN[p.t]){if(p.st.val==null)p.st.val=50;AN[p.t]=(st,supply)=>supply*(Number(st.val||0)/100)}
@@ -134,6 +135,7 @@
   };
   svg.addEventListener('pointerdown',pinObserver);
   svg.addEventListener('click',e=>{if(e.target.closest('[data-pin]'))setTimeout(renderSensor,0);},true);
+  svg.addEventListener('pointerup',()=>setTimeout(renderSensor,0),true);
   const oldDraw=draw;
   draw=function(){oldDraw();renderSensor()};
   $('#vx-wire-help').title='Click a source pin and then a destination pin. Escape cancels.';

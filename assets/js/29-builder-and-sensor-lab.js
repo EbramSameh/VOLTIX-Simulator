@@ -89,6 +89,8 @@
     }
     const list=controls.length?controls:fallback;
     if(p.k==='dht'){
+      if(Number(p.st.v)>1||Number(p.st.v)<0)p.st.v=(Math.max(-10,Math.min(50,Number(p.st.v)))+10)/60;
+      if(Number(p.st.v2)>1||Number(p.st.v2)<0)p.st.v2=Math.max(0,Math.min(100,Number(p.st.v2)))/100;
       const tc=controls.find(c=>c.k==='v'),hc=controls.find(c=>c.k==='v2'),tmin=tc?.min??-10,tmax=tc?.max??50,tstep=tc?.step??1,hmin=hc?.min??0,hmax=hc?.max??100,hstep=hc?.step??1;
       const temp=Math.max(tmin,Math.min(tmax,-10+Number(p.st.v??.5)*60)),humidity=Math.max(hmin,Math.min(hmax,Number(p.st.v2??.5)*100));
       host.innerHTML='<div class="vx-dht-control"><div class="vx-dht-readouts"><div><span>TEMPERATURE</span><strong id="vx-dht-temp-value">'+temp+'<small>°C</small></strong></div><div><span>HUMIDITY</span><strong id="vx-dht-humidity-value">'+humidity+'<small>%</small></strong></div></div><div class="vx-dht-field"><label for="vx-dht-temp">Temperature</label><input id="vx-dht-temp" type="range" min="'+tmin+'" max="'+tmax+'" step="'+tstep+'" value="'+temp+'"><div class="vx-dht-number"><span>'+tmin+' to '+tmax+' °C</span><input id="vx-dht-temp-number" type="number" min="'+tmin+'" max="'+tmax+'" step="'+tstep+'" value="'+temp+'"></div></div><div class="vx-dht-field"><label for="vx-dht-humidity">Relative humidity</label><input id="vx-dht-humidity" type="range" min="'+hmin+'" max="'+hmax+'" step="'+hstep+'" value="'+humidity+'"><div class="vx-dht-number"><span>'+hmin+' to '+hmax+' %</span><input id="vx-dht-humidity-number" type="number" min="'+hmin+'" max="'+hmax+'" step="'+hstep+'" value="'+humidity+'"></div></div><div class="vx-dht-presets"><button type="button" data-dht-temp="22" data-dht-humidity="40">Room</button><button type="button" data-dht-temp="28" data-dht-humidity="65">Warm</button><button type="button" data-dht-temp="32" data-dht-humidity="85">Hot & humid</button></div><p class="vx-dht-hint">Adjust either slider or enter an exact value. Changes update the simulated sensor immediately.</p></div>';
@@ -97,6 +99,7 @@
       host.querySelectorAll('[data-dht-temp]').forEach(btn=>btn.addEventListener('click',()=>{setDht('v',btn.dataset.dhtTemp);setDht('v2',btn.dataset.dhtHumidity)}));return;
     }
     if(p.k==='us'){
+      const storedDistance=Number(p.st.v);if(storedDistance>1||storedDistance<0)p.st.v=(Math.max(2,Math.min(400,storedDistance))-2)/398;
       const current=Math.max(2,Math.min(400,2+Number(p.st.v??.5)*398));
       const zone=current<20?'Very close':current<80?'Near target':current<200?'Mid range':'Far target';
       const percent=((current-2)/398)*100;

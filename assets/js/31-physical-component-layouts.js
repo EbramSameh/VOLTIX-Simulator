@@ -151,6 +151,8 @@
   const screw=(x,y)=>`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="3.4" fill="#b8c2ca" stroke="#43515c" stroke-width="1"/><path d="M${x-1.8} ${y+1.8}L${x+1.8} ${y-1.8}" stroke="#34404a" stroke-width="1.1"/></g>`;
   function boardArt(p,w,h){
     const t=p.t,k=p.k;
+    const sensorPackages=new Set(['soil','soilc','mq135','vsens','uvs','ecg','eeg','emg','pir','ir','flame','touch','hall','ds18','pot','vibs','snd','sndl','lux','press','loadc','fsr','flex','tmp36','lm35','us','dht11','dht22']);
+    if(sensorPackages.has(t))return '';
     // Most module artwork already contains its own PCB. L298N is drawn here
     // because its terminal blocks and separated control header need a custom layout.
     const green=['l298','tb6612','relay','mpu6050','adxl345','bmp280','ina219','bme280','sht31','rtc','ads','dac','pca','qmc','tcs','apds','vl53','max30','gps','hc05','rfid','nrf','lora','max485','hx711','sdc','neo','aicam','pir','ir','flame','touch','hall','soil','soilc','rain','wlevel','turb','tds','mq135','ph','vsens','uvs','ecg','eeg','emg','snd','sndl','lux','press','vibs','loadc','fsr','flex','lcd','oled','seg7','step28','lm2596','mt3608','ams1117','lm7805','joy','enc','keypad'];
@@ -185,7 +187,8 @@
     const t=p.t,d=PT[t],k=p.k,id=p.id,[w,h]=dimensions(p),sl=k==='dht'?['v','v2']:(k==='an'||k==='us')?['v']:[],labels=pinsOf(p);
     p.w=w;p.h=h;p.key=null;
     const isBoard=p.k==='piboard';
-    const boardModule=(moduleKinds.has(k)||!!side[t])&&!['us','dht11','dht22','servo','tmp36','lm35','pot'].includes(t);
+    const sensorPackages=new Set(['soil','soilc','mq135','vsens','uvs','ecg','eeg','emg','pir','ir','flame','touch','hall','ds18','pot','vibs','snd','sndl','lux','press','loadc','fsr','flex','tmp36','lm35','us','dht11','dht22']);
+    const boardModule=(moduleKinds.has(k)||!!side[t])&&!sensorPackages.has(t)&&!['servo'].includes(t);
     const art=isBoard?`<rect x="25" y="28" width="250" height="165" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
       <rect x="46" y="48" width="70" height="54" rx="5" fill="#0f172a" stroke="#94a3b8"/><text x="81" y="70" text-anchor="middle" font-size="8" fill="#cbd5e1">Broadcom</text><text x="81" y="83" text-anchor="middle" font-size="8" fill="#cbd5e1">SoC</text>
       <rect x="140" y="48" width="52" height="42" rx="4" fill="#111827" stroke="#94a3b8"/><rect x="201" y="48" width="54" height="42" rx="4" fill="#111827" stroke="#94a3b8"/>

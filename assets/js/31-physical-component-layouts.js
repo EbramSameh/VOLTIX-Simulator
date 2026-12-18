@@ -121,6 +121,7 @@
     const index=pinsOf(part).indexOf(label),q=point(part,label,index,part.w||dimensions(part)[0],part.h||dimensions(part)[1]);
     return q[2]==='t'?[0,-50]:q[2]==='b'?[0,50]:q[2]==='d'?[0,50]:q[2]==='l'?[-60,0]:[60,0];
   };
+  const PI_HEADER_NAMES=['3V3','5V','GPIO2 / SDA1','5V','GPIO3 / SCL1','GND','GPIO4','GPIO14 / TXD','GND','GPIO15 / RXD','GPIO17','GPIO18 / PCM_CLK','GPIO27','GND','GPIO22','GPIO23','3V3','GPIO24','GPIO10 / MOSI','GND','GPIO9 / MISO','GPIO25','GPIO11 / SCLK','GPIO8 / CE0','GND','GPIO7 / CE1','GPIO0 / ID_SD','GPIO1 / ID_SC','GPIO5','GND','GPIO6','GPIO12','GPIO13','GND','GPIO19','GPIO16','GPIO26','GPIO20','GND','GPIO21'];
   function pinMarkup(p,w,h){
     const id=p.id,labels=pinsOf(p),t=p.t,k=p.k;
     return labels.map((label,i)=>{
@@ -129,7 +130,7 @@
       const text=esc(label),r=p.k==='piboard'?3.5:4.3;
       if(p.k==='piboard'){
         const left=i%2===0,tx=left?x-5:x+5,anchor=left?'end':'start';
-        return `<circle class="${cls}" data-pin="${id}:${text}" cx="${x}" cy="${y}" r="3.5"/><text class="pl vx-pin-label" x="${tx}" y="${y+2.2}" text-anchor="${anchor}" style="font-size:5px">${esc(label.slice(1))}</text>`;
+        return `<circle class="${cls}" data-pin="${id}:${text}" cx="${x}" cy="${y}" r="3.5"><title>Physical pin ${i+1}: ${PI_HEADER_NAMES[i]||'Header pin'}</title></circle><text class="pl vx-pin-label" x="${tx}" y="${y+2.2}" text-anchor="${anchor}" style="font-size:5px">${esc(label.slice(1))}</text>`;
       }
       if(dir==='t'||dir==='b'){
         const edge=dir==='t'?8:h-8,ty=dir==='t'?22:h-20;

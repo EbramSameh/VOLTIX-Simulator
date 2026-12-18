@@ -12,10 +12,10 @@
 <body>
 <main>
 <h1>VOLTIX Engine Tests</h1>
-<p>Browser-side analytic reference checks for the solver upgrade.</p>
-<div class="note"><strong>Baseline honesty note</strong><br>
-These first tests verify the expected analytic reference values and test runner only. They do <em>not</em> claim that the current simulator solver passes them. Engine integration tests are deliberately marked BLOCKED until the solver is extracted behind a testable module API in the next phase.</div>
-<div class="actions"><button id="run" type="button">Run reference checks</button><button id="showAll" type="button">Show planned engine checks</button></div>
+<p>Analytic reference checks plus browser integration checks against the actual simulator engine.</p>
+<div class="note"><strong>What this test page checks</strong><br>
+The reference checks verify known circuit calculations. The integration checks load the real simulator in a hidden same-origin frame and exercise its circuit solver, Arduino-style code translation, and runtime error recovery. Passing these checks does not certify every component model or every supported library.</div>
+<div class="actions"><button id="run" type="button">Run all tests</button><button id="showAll" type="button">Show coverage limits</button></div>
 <table><thead><tr><th>Test</th><th>Expected / reference</th><th>Observed</th><th>Result</th></tr></thead><tbody id="results"></tbody></table>
 <div id="summary" role="status" aria-live="polite"></div>
 </main>
@@ -36,29 +36,86 @@ function runReferences(){
  add('RL step at t = L/R','31.6 mA ± 1%',(rl*1000).toFixed(4)+' mA',near(rl,.0316,.000316));
  const fc=1/(2*Math.PI*1000*100e-6);
  add('RC low-pass corner','1.592 Hz for 1kΩ and 100µF',fc.toFixed(4)+' Hz',near(fc,1/(2*Math.PI*1000*100e-6),.02*fc));
- render();
 }
 function render(){
  const body=document.querySelector('#results');
  body.innerHTML=rows.map(r=>'<tr><td>'+r.name+'</td><td>'+r.expected+'</td><td><code>'+r.actual+'</code><br>'+r.detail+'</td><td class="status '+(r.ok?'pass':'fail')+'">'+(r.ok?'PASS':'FAIL')+'</td></tr>').join('');
  const pass=rows.filter(r=>r.ok).length,fail=rows.length-pass;
- document.querySelector('#summary').textContent=pass+' reference checks passed; '+fail+' failed. These are formula-oracle checks, not simulator-engine integration tests.';
+ document.querySelector('#summary').textContent=pass+' passed; '+fail+' failed. Engine integration checks run against the loaded simulator, but component coverage remains incomplete.';
+}
+const frame=document.createElement('iframe');
+frame.title='VOLTIX simulator engine test frame';
+frame.style.cssText='position:fixed;left:-10000px;top:0;width:1200px;height:800px;border:0;visibility:hidden';
+frame.src='index.html?engine-test=1#sim';
+document.body.appendChild(frame);
+let frameReady=false;
+frame.addEventListener('load',()=>{frameReady=true;document.querySelector('#summary').textContent='Simulator engine loaded. Run all tests to execute integration checks.'});
+async function runEngine(){
+ if(!frameReady)throw new Error('The simulator frame has not finished loading.');
+ const w=frame.contentWindow;
+ const run=w.Function(`return (async()=> {
+  const saved={bt:S.bt,parts:JSON.parse(JSON.stringify(S.parts)),wires:JSON.parse(JSON.stringify(S.wires)),bx:S.bx,by:S.by,n:S.n,sel:S.sel,pend:S.pend};
+  const code=document.getElementById('code'),oldCode=code.value,serial=document.getElementById('ser').textContent;
+  const checks=[];
+  try{
+   stop();
+   S.bt='uno';
+   layout();
+   S.parts=[
+    {id:'test-res',t:'res',k:'res',x:300,y:100,st:{ohm:220,burnt:0}},
+    {id:'test-led',t:'led',k:'led',x:500,y:100,st:{color:'red',burnt:0}}
+   ];
+   S.wires=[
+    {a:'b:5V',b:'test-res:A'},
+    {a:'test-res:B',b:'test-led:A'},
+    {a:'test-led:C',b:'b:GND'}
+   ];
+   solve();
+   const circuit=mna(.016),current=circuit.I['test-led'];
+   checks.push({name:'Actual solver: 5 V → 220 Ω → red LED',expected:'Forward current between 5 mA and 30 mA',actual:Number.isFinite(current)?(current*1000).toFixed(3)+' mA':'No current result',ok:Number.isFinite(current)&&current>.005&&current<.03});
+   const api=mkAPI(),names=Object.keys(api);
+   const source='void setup() { pinMode(13, OUTPUT); } void loop() { digitalWrite(13, HIGH); }';
+   const factory=new Function(...names,'"use strict";return (async()=>{'+tx(source)+';return [setup,loop]})()');
+   const [setup,loop]=await factory(...names.map(n=>api[n]));
+   await setup();await loop();
+   checks.push({name:'Arduino code translation and GPIO output',expected:'D13 becomes HIGH',actual:'H.pv[13] = '+H.pv[13],ok:H.pv[13]===1});
+   code.value='void setup() { if ( ) { } } void loop() { }';
+   await runSim();
+   checks.push({name:'Runtime recovery after invalid code',expected:'Simulation stops and Run button resets',actual:'H.run = '+H.run+'; button = '+document.getElementById('run').textContent,ok:H.run===0&&document.getElementById('run').textContent==='▶ Run'});
+   return checks;
+  }finally{
+   stop();
+   S.bt=saved.bt;S.parts=saved.parts;S.wires=saved.wires;S.bx=saved.bx;S.by=saved.by;S.n=saved.n;S.sel=saved.sel;S.pend=saved.pend;
+   code.value=oldCode;document.getElementById('ser').textContent=serial;
+   layout();draw();
+  }
+ })()`);
+ return await run();
+}
+async function runAll(){
+ runReferences();
+ render();
+ try{
+  const checks=await runEngine();
+  checks.forEach(c=>add(c.name,c.expected,c.actual,c.ok));
+ }catch(e){add('Simulator integration boot', 'Engine loads and exposes test APIs',e&&e.message||String(e),false)}
+ render();
 }
 function showPlanned(){
  const planned=[
- ['NMOS low-side switch','Vds < 0.2 V in triode','BLOCKED: no extracted MOSFET solver API'],
- ['Op-amp inverting gain -10','Vout = -10 Vin until rail clipping','BLOCKED: no op-amp MNA model'],
- ['Floating node diagnostics','Named floating node; no crash','BLOCKED: current solver does not report named floating nodes'],
- ['Arduino Blink','D13 toggles every 500 simulated ms','BLOCKED: current runner uses wall-clock async delay'],
- ['analogRead at 2.5 V / 5 V','approximately 512','BLOCKED: current API reads the simplified board pin value'],
- ['200 resistor-network KCL fuzz cases','node current residual < 1e-9 A','BLOCKED: no public netlist/solver test API']
+ ['I²C peripheral address and bus validation','Device found only with correct bus wiring','NOT YET COVERED: needs dedicated I²C integration fixtures'],
+ ['Ultrasonic trigger/echo timing','pulseIn follows trigger and configured distance','NOT YET COVERED: timing model needs a dedicated test'],
+ ['Servo pulse timing and angle','Servo.write changes simulated shaft angle','NOT YET COVERED: no servo integration fixture'],
+ ['LCD/OLED/7-segment output','Display pixels or segments follow supported library calls','NOT YET COVERED: display-driver integration tests are pending'],
+ ['Motor-driver electrical behavior','Direction and PWM affect motor outputs','NOT YET COVERED: driver-specific integration tests are pending'],
+ ['All catalogued component models','Every component has verified electrical behavior','NOT YET COVERED: model coverage audit is pending']
  ];
  const body=document.querySelector('#results');
- body.innerHTML+=planned.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><code>'+r[2]+'</code></td><td class="status blocked">BLOCKED</td></tr>').join('');
+ body.innerHTML+=planned.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><code>'+r[2]+'</code></td><td class="status blocked">NOT COVERED</td></tr>').join('');
 }
-document.querySelector('#run').addEventListener('click',runReferences);
+document.querySelector('#run').addEventListener('click',runAll);
 document.querySelector('#showAll').addEventListener('click',showPlanned);
-runReferences();
+runAll();
 </script>
 </body>
 </html>

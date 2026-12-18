@@ -54,3 +54,4 @@ body:not([data-r=sim])>header,body:not([data-r=sim])>main,body:not([data-r=sim])
 #pl .pin.g{fill:#9be6ff;stroke:#4cb7e8;stroke-width:1.5}
 #pl .wire{stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;opacity:.98;filter:drop-shadow(0 1px 1px #000c)}
 #pl .wire:hover{stroke-width:5.4;opacity:1}
+#empty[hidden]{display:none!important}

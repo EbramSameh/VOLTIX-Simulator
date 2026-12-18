@@ -33,6 +33,7 @@
     if(p.k==='piboard')return[300,220];
     if(isThrough(p))return[144,100];
     if(p.k==='disp')return[220,150];
+    if(p.t==='seg7')return[180,132];
     if(p.t==='l298')return[210,154];
     if(p.t==='tb6612')return[180,132];
     if(p.t==='a4988'||p.t==='drv8825')return[154,132];
@@ -55,9 +56,10 @@
     if(t==='dht11'||t==='dht22')return at([64,80,96,112][index]||88,h+8,'b');
     if(t==='us')return at([52,76,100,124][index]||88,h+8,'b');
     if(t==='seg7'){
-      const left=['A','B','C','D','E'],right=['F','G','DP','COM'];
-      const group=left.includes(label)?left:right,idx=group.indexOf(label);
-      return at(left.includes(label)?-8:w+8,32+idx*(h-64)/Math.max(1,group.length-1),left.includes(label)?'l':'r');
+      // DIP-style display: segment pins leave from both sides of the package.
+      const left=['E','D','COM','F','G'],right=['A','B','C','DP'];
+      const isLeft=left.includes(label),group=isLeft?left:right,idx=group.indexOf(label);
+      return at(isLeft?-8:w+8,25+idx*(h-50)/Math.max(1,group.length-1),isLeft?'l':'r');
     }
     if(layout==='left'){
       const y=34+index*(h-68)/Math.max(1,n-1);
@@ -195,8 +197,8 @@
       <text x="166" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">RAM</text><text x="223" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">Power</text>
       <rect x="48" y="124" width="80" height="40" rx="4" fill="#1e293b" stroke="#94a3b8"/><text x="88" y="140" text-anchor="middle" font-size="7" fill="#e5e7eb">USB / LAN</text><text x="88" y="151" text-anchor="middle" font-size="7" fill="#e5e7eb">connectors</text>
       <rect x="252" y="28" width="34" height="150" rx="3" fill="#111827" stroke="#67e8f9"/><text x="269" y="21" text-anchor="middle" font-size="6" fill="#a5f3fc">GPIO</text><rect x="40" y="112" width="76" height="54" rx="4" fill="#0b1018" stroke="#94a3b8"/><text x="78" y="132" text-anchor="middle" font-size="7" fill="#dbeafe">USB / LAN</text><rect x="42" y="174" width="44" height="13" rx="2" fill="#111827" stroke="#94a3b8"/><rect x="92" y="174" width="34" height="13" rx="2" fill="#111827" stroke="#94a3b8"/><text x="64" y="183" text-anchor="middle" font-size="5" fill="#cbd5e1">HDMI</text><text x="109" y="183" text-anchor="middle" font-size="5" fill="#cbd5e1">USB-C</text><rect x="145" y="112" width="72" height="54" rx="3" fill="#111827" stroke="#94a3b8"/><text x="181" y="142" text-anchor="middle" font-size="7" fill="#cbd5e1">SoC / RAM</text>`:
-      t==='l298'||boardModule?'':shape(p.t,k,id,d,p.st.ohm,k==='led'&&typeof LC!=='undefined'?LC[p.st.color||'red']?.[0]:k==='cap'?p.st.ctype:null);
-    const pcb=boardArt(p,w,h);
+      k==='disp'?dispSvg(p,id,w,h):t==='seg7'?window.shape(t,k,id,d,p.st.ohm,null):t==='l298'||boardModule?'':shape(p.t,k,id,d,p.st.ohm,k==='led'&&typeof LC!=='undefined'?LC[p.st.color||'red']?.[0]:k==='cap'?p.st.ctype:null);
+    const pcb=(k==='disp'||t==='seg7')?'':boardArt(p,w,h);
     const title=k==='res'?fmtOhm(p.st.ohm||220):k==='bat'?(p.st.volt||5)+' V supply':d[0];
     const controls=sl.map((s,i)=>`<foreignObject x="12" y="${h-28-(sl.length-1-i)*24}" width="114" height="22"><input type="range" min="0" max="100" value="${Math.round(p.st[s]*100)}" data-p="${id}" data-s="${s}" title="${s==='v2'?'Humidity':k==='dht'?'Temperature':k==='us'?'Distance':'Level'}"/></foreignObject>`).join('');
     const labelsMarkup=pinMarkup(p,w,h);
@@ -204,7 +206,7 @@
       <rect class="pb" data-drag="${id}" width="${w}" height="${h}" rx="${isThrough(p)?7:9}"/>
       ${pcb}
       <text x="12" y="17" class="t vx-part-title">${esc(title)}</text>
-      <g class="vx-part-art" pointer-events="none" transform="translate(${t==='l298'?0:Math.max(0,(w-144)/2)},${t==='l298'?0:Math.max(12,(h-104)/2)})">${art}</g>
+      <g class="vx-part-art" pointer-events="none" ${k==='disp'?'':`transform="translate(${t==='seg7'?(w-176)/2:t==='l298'?0:Math.max(0,(w-144)/2)},${t==='seg7'?(h-104)/2:t==='l298'?0:Math.max(12,(h-104)/2)})`}>${art}</g>
       ${labelsMarkup}${controls}
       <text id="s-${id}" x="${w/2}" y="${h-24}" text-anchor="middle" class="ps"></text>
     </g>`;

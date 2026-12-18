@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"VOLTIX SIMULATOR","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"Online circuit and embedded-systems simulator for Arduino, ESP32 and Raspberry Pi projects with a component library, sensor models, code editor and 3D view.","creator":{"@type":"Person","name":"Ebram Sameh","affiliation":"Red Sea STEM"}}</script>
 <link rel="icon" type="image/svg+xml" href="assets/voltix-brand.svg?v=20261109-teal-mark">
-<link rel="stylesheet" href="assets/css/voltix-core.css?v=20261024-final-polish">
+<link rel="stylesheet" href="assets/css/voltix-core.css?v=20261218-empty-overlay-v2">
 <link rel="stylesheet" href="assets/css/voltix-components.css?v=20261024-guide-polish">
 <link rel="stylesheet" href="assets/css/voltix-studio-refresh.css?v=20261026-studio-refresh">
 <link rel="stylesheet" href="assets/css/voltix-v2.css?v=20261026-editor-fix">
@@ -715,7 +715,7 @@ function renderPartSafely(p){
   return `<g class="vx-render-fallback" transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="9" fill="#17191d" stroke="#ff7043" stroke-width="2"/><text x="12" y="21" fill="#ff987a" font-size="10">Component preview unavailable</text><text x="12" y="42" fill="#eef1f4" font-size="10">${label}</text></g>`;
  }
 }
-function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(renderPartSafely).join('');const empty=$('#empty');if(empty)empty.hidden=S.parts.length>0;try{drawWires()}catch(error){console.warn('VOLTIX wire rendering failed:',error);$('#wl').innerHTML=''}save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
+function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(renderPartSafely).join('');const empty=$('#empty');if(empty){empty.hidden=S.parts.length>0;empty.style.display=S.parts.length?'none':'flex';}try{drawWires()}catch(error){console.warn('VOLTIX wire rendering failed:',error);$('#wl').innerHTML=''}save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
 const U=[];let UR=0;
 function snap(){if(UR)return;const j=JSON.stringify({bt:S.bt,parts:S.parts,wires:S.wires,bx:S.bx,by:S.by,n:S.n});if(U[U.length-1]!==j){U.push(j);if(U.length>60)U.shift()}}
 function undo(){if(U.length<2)return toast('Nothing to undo.');U.pop();UR=1;Object.assign(S,JSON.parse(U[U.length-1]));S.sel=null;layout();$('#bd').value=S.bt;draw();UR=0;toast('Undone')}

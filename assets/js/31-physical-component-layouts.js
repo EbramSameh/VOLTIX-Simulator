@@ -46,7 +46,7 @@
   function point(p,label,index,w,h){
     const t=p.t, pins=pinsOf(p), n=pins.length, layout=side[t]|| (moduleKinds.has(p.k)?'bottom':null);
     const at=(x,y,d)=>[x,y,d];
-    if(p.k==='piboard')return [index%2===0?12:288,42+Math.floor(index/2)*7.1,index%2===0?'l':'r'];
+    if(p.k==='piboard')return [index%2===0?260:278,38+Math.floor(index/2)*7,'r'];
     if(isThrough(p))return at(index===0?56:120,52,index===0?'l':'r');
     if(t==='led')return at(label==='A'?82:94,104,'d');
     if(t==='rgb')return at([79,85,91,97][index]||88,104,'d');
@@ -128,7 +128,7 @@
       const cls='pin'+(/^(VCC|VIN|5V|VM|VMOT|IN\+|OUT\+)$/.test(label)?' p5':label==='3V3'||label==='VDD'?' p3':/^(GND|IN-|OUT-)$/.test(label)?' g':'');
       const text=esc(label),r=p.k==='piboard'?3.5:4.3;
       if(p.k==='piboard'){
-        const tx=dir==='l'?x+7:x-7,anchor=dir==='l'?'start':'end';
+        const left=index%2===0,tx=left?x-5:x+5,anchor=left?'end':'start';
         return `<circle class="${cls}" data-pin="${id}:${text}" cx="${x}" cy="${y}" r="3.5"/><text class="pl vx-pin-label" x="${tx}" y="${y+2.2}" text-anchor="${anchor}" style="font-size:5px">${esc(label.slice(1))}</text>`;
       }
       if(dir==='t'||dir==='b'){
@@ -190,11 +190,11 @@
     const boardModule=(moduleKinds.has(k)||!!side[t])&&!sensorPackages.has(t)&&!['servo'].includes(t);
     const art=isBoard?`<rect x="25" y="28" width="250" height="165" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
       <rect x="46" y="48" width="70" height="54" rx="5" fill="#0f172a" stroke="#94a3b8"/><text x="81" y="70" text-anchor="middle" font-size="8" fill="#cbd5e1">Broadcom</text><text x="81" y="83" text-anchor="middle" font-size="8" fill="#cbd5e1">SoC</text>
-      <rect x="140" y="48" width="52" height="42" rx="4" fill="#111827" stroke="#94a3b8"/><rect x="201" y="48" width="54" height="42" rx="4" fill="#111827" stroke="#94a3b8"/>
-      <text x="166" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">RAM</text><text x="228" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">Power</text>
+      <rect x="140" y="48" width="52" height="42" rx="4" fill="#111827" stroke="#94a3b8"/><rect x="201" y="48" width="45" height="42" rx="4" fill="#111827" stroke="#94a3b8"/>
+      <text x="166" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">RAM</text><text x="223" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">Power</text>
       <rect x="48" y="124" width="80" height="40" rx="4" fill="#1e293b" stroke="#94a3b8"/><text x="88" y="140" text-anchor="middle" font-size="7" fill="#e5e7eb">USB / LAN</text><text x="88" y="151" text-anchor="middle" font-size="7" fill="#e5e7eb">connectors</text>
-      <rect x="151" y="124" width="100" height="40" rx="4" fill="#111827" stroke="#67e8f9"/><text x="201" y="140" text-anchor="middle" font-size="7" fill="#a5f3fc">40-pin header</text><text x="201" y="151" text-anchor="middle" font-size="6" fill="#a5f3fc">P1–P40</text>`:
-      t==='l298'?'':shape(p.t,k,id,d,p.st.ohm,k==='led'&&typeof LC!=='undefined'?LC[p.st.color||'red']?.[0]:k==='cap'?p.st.ctype:null);
+      <rect x="252" y="28" width="34" height="150" rx="3" fill="#111827" stroke="#67e8f9"/><text x="269" y="21" text-anchor="middle" font-size="6" fill="#a5f3fc">GPIO</text>`:
+      t==='l298'||boardModule?'':shape(p.t,k,id,d,p.st.ohm,k==='led'&&typeof LC!=='undefined'?LC[p.st.color||'red']?.[0]:k==='cap'?p.st.ctype:null);
     const pcb=boardArt(p,w,h);
     const title=k==='res'?fmtOhm(p.st.ohm||220):k==='bat'?(p.st.volt||5)+' V supply':d[0];
     const controls=sl.map((s,i)=>`<foreignObject x="12" y="${h-28-(sl.length-1-i)*24}" width="114" height="22"><input type="range" min="0" max="100" value="${Math.round(p.st[s]*100)}" data-p="${id}" data-s="${s}" title="${s==='v2'?'Humidity':k==='dht'?'Temperature':k==='us'?'Distance':'Level'}"/></foreignObject>`).join('');

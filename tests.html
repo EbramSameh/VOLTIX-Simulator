@@ -49,7 +49,7 @@ frame.style.cssText='position:fixed;left:-10000px;top:0;width:1200px;height:800p
 frame.src='index.html?engine-test=1#sim';
 document.body.appendChild(frame);
 let frameReady=false;
-frame.addEventListener('load',()=>{frameReady=true;document.querySelector('#summary').textContent='Simulator engine loaded. Run all tests to execute integration checks.'});
+frame.addEventListener('load',()=>{frameReady=true;runAll()});
 async function runEngine(){
  if(!frameReady)throw new Error('The simulator frame has not finished loading.');
  const w=frame.contentWindow;
@@ -115,7 +115,6 @@ function showPlanned(){
 }
 document.querySelector('#run').addEventListener('click',runAll);
 document.querySelector('#showAll').addEventListener('click',showPlanned);
-runAll();
 </script>
 </body>
 </html>

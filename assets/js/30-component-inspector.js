@@ -19,8 +19,8 @@
  pins.innerHTML='<div class="vx-inspector-section-title">PINOUT</div><div class="vx-inspector-pin-list">'+pinsList.map((x,i)=>'<span><b>'+String(i+1).padStart(2,'0')+'</b>'+escapeHtml(x)+'</span>').join('')+'</div>';
  }
  function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;render();});}
- function close(){open=false;root.hidden=true;toggle.textContent='Edit selected';}
- toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(open){close();return;}if(typeof S!=='undefined'&&S.sel!=null)selectedId=S.sel;if(!selection()){toggle.textContent='Select a component first';setTimeout(()=>toggle.textContent='Edit selected',1200);return;}open=true;render();});
+ function close(){if(window.VOLTIXBuilderUX)window.VOLTIXBuilderUX.dismissSensor();open=false;root.hidden=true;toggle.textContent='Edit selected';}
+ toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(open){close();return;}if(typeof S!=='undefined'&&S.sel!=null)selectedId=S.sel;if(!selection()){toggle.textContent='Select a component first';setTimeout(()=>toggle.textContent='Edit selected',1200);return;}open=true;render();if(window.VOLTIXBuilderUX&&selectedId!=null)window.VOLTIXBuilderUX.showSensor(selectedId);});
  head.querySelector('button').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();close();});
  canvas.addEventListener('pointerup',()=>{if(typeof S!=='undefined'&&S.sel!=null)selectedId=S.sel;toggle.disabled=false;toggle.textContent=open?'Hide controls':'Edit selected';queue();});
  if(typeof draw==='function'){const prior=draw;window.draw=function(){const r=prior.apply(this,arguments);queue();return r;};}

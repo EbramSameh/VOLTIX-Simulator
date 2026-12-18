@@ -22,7 +22,7 @@
  function close(){if(window.VOLTIXBuilderUX)window.VOLTIXBuilderUX.dismissSensor();open=false;root.hidden=true;root.classList.add('vx-inspector-closed');toggle.textContent='Edit selected';}
  toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(open){close();return;}if(typeof S!=='undefined'&&S.sel!=null)selectedId=S.sel;if(!selection()){toggle.textContent='Select a component first';setTimeout(()=>toggle.textContent='Edit selected',1200);return;}open=true;render();if(window.VOLTIXBuilderUX&&selectedId!=null)window.VOLTIXBuilderUX.showSensor(selectedId);});
  head.querySelector('button').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();close();});
- canvas.addEventListener('pointerup',()=>{if(typeof S!=='undefined'&&S.sel!=null)selectedId=S.sel;toggle.disabled=false;toggle.textContent=open?'Hide controls':'Edit selected';queue();});
+ canvas.addEventListener('pointerup',e=>{const hit=e.target.closest&&e.target.closest('[data-drag]');if(typeof S!=='undefined'&&S.sel!=null)selectedId=S.sel;if(hit&&selectedId!=null){open=true;root.hidden=false;root.classList.remove('vx-inspector-closed');render();if(window.VOLTIXBuilderUX)window.VOLTIXBuilderUX.showSensor(selectedId);}toggle.disabled=false;toggle.textContent=open?'Hide controls':'Edit selected';queue();});
  if(typeof draw==='function'){const prior=draw;window.draw=function(){const r=prior.apply(this,arguments);queue();return r;};}
  const observer=new MutationObserver(queue);observer.observe(pc,{childList:true,subtree:true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.preventDefault();close();}});

@@ -704,7 +704,7 @@ function drawPart(p){const d=PT[p.t],k=p.k,ps=pinsOf(p),sl=k=='dht'?['v','v2']:(
 function drawWires(){const bad=new Set(SO.bad.map(b=>b.r));
  $('#wl').innerHTML=S.wires.map((w,i)=>{const a=pp(w.a),b=pp(w.b),da=dv(w.a),db=dv(w.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,lane=((i%11)-5)*5+Math.floor(i/11)*2.5,nx=-dy/len,ny=dx/len;
  const c1x=a.x+da[0]+nx*lane,c1y=a.y+da[1]+ny*lane,c2x=b.x+db[0]+nx*lane,c2y=b.y+db[1]+ny*lane;
- return`<path class="wire" data-w="${i}" stroke="${bad.has(SO.f(w.a))?'#ff3b6b':w.c}" vector-effect="non-scaling-stroke" d="M${a.x},${a.y}C${c1x},${c1y} ${c2x},${c2y} ${b.x},${b.y}"/>`}).join('')}
+ const d=`M${a.x},${a.y}C${c1x},${c1y} ${c2x},${c2y} ${b.x},${b.y}`,color=bad.has(SO.f(w.a))?'#ff3b6b':w.c;return`<path class="wire-hit" data-w="${i}" tabindex="0" role="button" aria-label="Remove wire ${i+1}" d="${d}"/><path class="wire" stroke="${color}" vector-effect="non-scaling-stroke" pointer-events="none" d="${d}"/>`}).join('')}
 function drawPinOverlay(){const layer=$('#pin-overlay');if(!layer)return;let out='';S.bp.forEach(q=>{out+=`<circle class="pin vx-pin-top ${q.k||''}" data-pin="b:${q.l}" cx="${S.bx+q.x}" cy="${S.by+q.y}" r="7"/>`});S.parts.forEach(p=>pinsOf(p).forEach((name,i)=>{const q=pinPos(p,i);out+=`<circle class="pin vx-pin-top ${name==='VCC'?'p5':name==='GND'?'g':''}" data-pin="${p.id}:${name}" cx="${p.x+q[0]}" cy="${p.y+q[1]}" r="6.5"/>`}));layer.innerHTML=out}
 function renderPartSafely(p){
  try{return drawPart(p)}
@@ -1109,7 +1109,7 @@ layout();S.bt='uno';$('#bd').value='uno';S.parts=[];S.wires=[];S.n=0;S.sel=null;
 })();
 </script>
 <script src="assets/js/26-navigation-ux.js?v=20261110-navigation-ux"></script>
-<script src="assets/js/27-menu-behavior.js?v=20261110-builder-menus"></script><script src="assets/js/28-hardware-component-renderer.js?v=20261120-natural-pcb-v2"></script><script src="assets/js/29-builder-and-sensor-lab.js?v=20261218-sensor-units-v5"></script><script src="assets/js/30-component-inspector.js?v=20261218-inspector-position-v3"></script><script src="assets/js/31-physical-component-layouts.js?v=20261218-single-board-art-v3"></script>
+<script src="assets/js/27-menu-behavior.js?v=20261110-builder-menus"></script><script src="assets/js/28-hardware-component-renderer.js?v=20261120-natural-pcb-v2"></script><script src="assets/js/29-builder-and-sensor-lab.js?v=20261218-wiring-studio-v2"></script><script src="assets/js/30-component-inspector.js?v=20261218-inspector-position-v3"></script><script src="assets/js/31-physical-component-layouts.js?v=20261218-single-board-art-v3"></script>
 <script src="assets/js/32-wire-ux.js?v=20261120-wire-ux"></script><script src="assets/js/33-component-atlas.js?v=20261120-atlas"></script>
 <script src="assets/js/34-3d-navigation-polish.js?v=20261120-3d-nav"></script>
 <script src="assets/js/35-teaching-guide.js?v=20261209-presenter-mode"></script></body></html>

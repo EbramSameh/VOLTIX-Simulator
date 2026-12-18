@@ -27,6 +27,7 @@
   };
   const bottomTypes=new Set(['led','rgb','cap','buz','mot','fan','vib','sol','spk','laser','nema','nema17','stepc','bat','dmm']);
   const moduleKinds=new Set(['an','dig','i2c','vis','sx','us','dht','relay','neo','sd','reg','pca','a4988','step','disp','seg','dmm','uart','rfid','hb']);
+  const sensorPackages=new Set(['soil','soilc','mq135','vsens','uvs','ecg','eeg','emg','pir','ir','flame','touch','hall','ds18','pot','vibs','snd','sndl','lux','press','loadc','fsr','flex','tmp36','lm35','us','dht11','dht22']);
   const isThrough=p=>['res','ind','dio','fuse'].includes(p.k);
   function dimensions(p){
     if(p.k==='piboard')return[300,220];
@@ -151,7 +152,6 @@
   const screw=(x,y)=>`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="3.4" fill="#b8c2ca" stroke="#43515c" stroke-width="1"/><path d="M${x-1.8} ${y+1.8}L${x+1.8} ${y-1.8}" stroke="#34404a" stroke-width="1.1"/></g>`;
   function boardArt(p,w,h){
     const t=p.t,k=p.k;
-    const sensorPackages=new Set(['soil','soilc','mq135','vsens','uvs','ecg','eeg','emg','pir','ir','flame','touch','hall','ds18','pot','vibs','snd','sndl','lux','press','loadc','fsr','flex','tmp36','lm35','us','dht11','dht22']);
     if(sensorPackages.has(t))return '';
     // Most module artwork already contains its own PCB. L298N is drawn here
     // because its terminal blocks and separated control header need a custom layout.
@@ -187,7 +187,6 @@
     const t=p.t,d=PT[t],k=p.k,id=p.id,[w,h]=dimensions(p),sl=k==='dht'?['v','v2']:(k==='an'||k==='us')?['v']:[],labels=pinsOf(p);
     p.w=w;p.h=h;p.key=null;
     const isBoard=p.k==='piboard';
-    const sensorPackages=new Set(['soil','soilc','mq135','vsens','uvs','ecg','eeg','emg','pir','ir','flame','touch','hall','ds18','pot','vibs','snd','sndl','lux','press','loadc','fsr','flex','tmp36','lm35','us','dht11','dht22']);
     const boardModule=(moduleKinds.has(k)||!!side[t])&&!sensorPackages.has(t)&&!['servo'].includes(t);
     const art=isBoard?`<rect x="25" y="28" width="250" height="165" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
       <rect x="46" y="48" width="70" height="54" rx="5" fill="#0f172a" stroke="#94a3b8"/><text x="81" y="70" text-anchor="middle" font-size="8" fill="#cbd5e1">Broadcom</text><text x="81" y="83" text-anchor="middle" font-size="8" fill="#cbd5e1">SoC</text>

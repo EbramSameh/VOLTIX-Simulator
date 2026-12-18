@@ -42,6 +42,23 @@ jobs:
           print("Extracted inline simulator engine for Node syntax check")
           PY
           node --check /tmp/voltix-inline.js
+      - name: Check browser integration test harness
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("tests.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script>', html, re.I)
+          inline = [body for attrs, body in scripts
+                    if not re.search(r'\\bsrc\\s*=', attrs, re.I)
+                    and body.strip()]
+          if not inline:
+              raise SystemExit("No inline browser test harness found")
+          Path("/tmp/voltix-tests.js").write_text("\\n".join(inline), encoding="utf-8")
+          print("Extracted browser integration test harness for Node syntax check")
+          PY
+          node --check /tmp/voltix-tests.js
       - name: Check stylesheet references
         shell: bash
         run: |

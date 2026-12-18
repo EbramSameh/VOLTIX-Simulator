@@ -27,5 +27,5 @@
  const observer=new MutationObserver(queue);observer.observe(pc,{childList:true,subtree:true});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.preventDefault();close();}});
  root.hidden=true;root.classList.add('vx-inspector-closed');toggle.disabled=false;toggle.textContent='Edit selected';
- window.VOLTIXInspector={openFor(id){selectedId=id;open=true;root.hidden=false;root.classList.remove('vx-inspector-closed');render();},close(){close();},refresh:queue};
+ window.VOLTIXInspector={openFor(id){selectedId=id;open=true;root.hidden=false;root.classList.remove('vx-inspector-closed');render();},close(){close();},isOpen(){return open;},refresh:queue};
 })();

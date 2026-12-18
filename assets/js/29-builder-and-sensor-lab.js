@@ -68,11 +68,14 @@
     inspector.append(panel);
   }else root.append(panel);
   const status=t=>{const e=$('#vx-builder-status');if(e)e.textContent=t};
+  let lastSensorId=null,dismissedSensorId=null;
   const sensorTypes=()=>Object.keys(PT).filter(t=>/sensor|camera|biomedical|liquid|soil/i.test(PT[t][1]||'')||['pot','ldr','ntc','soil','gas','snd','pir','aicam','ir','flame','touch','hall','us','dht11','dht22','loadc','fsr','flex','rain','vibs','mpu6050','adxl345','bmp280','ina219','tmp36','lm35','acs712','vsens','uvs','ph','max30','emg','eeg','ecg','turb','tds','soilc','wlevel','mq135','sndl','lux','press','hallx','tcs','apds','qmc','npk'].includes(t));
   const isSensor=p=>!!p&&sensorTypes().includes(p.t);
   function renderSensor(){
     const host=$('#vx-sensor-controls'),p=typeof S!=='undefined'&&S.sel&&S.parts.find(x=>x.id===S.sel);
-    if(!isSensor(p)){panel.classList.remove('open');return}
+    if(!isSensor(p)){lastSensorId=null;panel.classList.remove('open');return}
+    if(lastSensorId!==p.id){lastSensorId=p.id;dismissedSensorId=null}
+    if(dismissedSensorId===p.id){panel.classList.remove('open');return}
     panel.classList.add('open');
     if(window.VOLTIXInspector&&typeof window.VOLTIXInspector.openFor==='function')window.VOLTIXInspector.openFor(p.id);
     const controls=(PR[p.t]||[]).filter(c=>['rng','num','sel','ohm','si'].includes(c.t));
@@ -120,7 +123,7 @@
       if(typeof save==='function')try{save()}catch(e){}
     }));
   }
-  $('#vx-sensor-close').onclick=()=>panel.classList.remove('open');
+  $('#vx-sensor-close').onclick=()=>{const p=typeof S!=='undefined'&&S.parts.find(x=>x.id===S.sel);if(p)dismissedSensorId=p.id;panel.classList.remove('open');if(window.VOLTIXInspector)window.VOLTIXInspector.close()};
   dock.addEventListener('click',e=>{
     const id=e.target.id;
     if(id==='vx-wire-help'){S.pend=null;mark();status('Click one pin, then the pin it connects to. Press Esc to cancel.')}
@@ -139,6 +142,6 @@
   const oldDraw=draw;
   draw=function(){oldDraw();renderSensor()};
   $('#vx-wire-help').title='Click a source pin and then a destination pin. Escape cancels.';
-  window.VOLTIXBuilderUX={renderSensor,version:'1.0',sensorTypes:sensorTypes()};
+  window.VOLTIXBuilderUX={renderSensor,version:'1.1',sensorTypes:sensorTypes(),showSensor(id){lastSensorId=id;dismissedSensorId=null;renderSensor()},dismissSensor(){const p=typeof S!=='undefined'&&S.parts.find(x=>x.id===S.sel);if(p)dismissedSensorId=p.id;panel.classList.remove('open')}};
   renderSensor();
 })();

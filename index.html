@@ -123,7 +123,7 @@
 <rect x="0" y="0" width="1800" height="1200" rx="10" fill="none" stroke="#8b6cff" stroke-width="3" pointer-events="none"/>
 <path d="M0,34V0H34M1766,0H1800V34M1800,1166V1200H1766M34,1200H0V1166" fill="none" stroke="#22d3ee" stroke-width="5" pointer-events="none"/>
 <text x="16" y="-10" class="pl" style="font-size:11px" pointer-events="none">WORKSPACE 1800 × 1200 px</text>
-<g id="wl"></g><g id="pl"></g><path id="pv" class="wire pv"/>
+<g id="wl"></g><g id="pl"></g><g id="pin-overlay" aria-label="Visible connection pins"></g><path id="pv" class="wire pv"/>
 </svg>
 <div id="guide"></div><div id="props" hidden><div id="pc"></div><label id="olbl" hidden>Resistance</label><input id="ohm" size="9" list="e12" placeholder="e.g. 4.7k"><datalist id="e12"><option value="10"><option value="47"><option value="100"><option value="220"><option value="330"><option value="470"><option value="1k"><option value="2.2k"><option value="4.7k"><option value="10k"><option value="47k"><option value="100k"><option value="1M"></datalist></div><div id="wtb"><button id="bfit" title="Fit the circuit in view">Fit</button><button id="btidy" title="Arrange parts neatly (Undo restores)">Tidy</button><button id="snap" data-on="1" title="Snap parts to the grid">Snap on</button><button id="bzo" title="Zoom out">−</button><span id="zl">100%</span><button id="bzi" title="Zoom in">+</button></div>
 <div id="empty"><b>Empty workspace</b><span>Pick a part from the library, or load an example.</span><button id="bex">Load a Blink example</button></div>
@@ -697,14 +697,15 @@ function drawBoard(){const B=BD[S.bt];return`<g id="g-b" class="sh3d ${S.sel=='b
 function drawPart(p){const d=PT[p.t],k=p.k,ps=pinsOf(p),sl=k=='dht'?['v','v2']:(k=='an'||k=='us')?['v']:[],h=k=='piboard'?220:(k=='disp'?150:136)+(k=='dht'?0:sl.length*24),id=p.id,w=k=='piboard'?300:(k=='disp'?214:(['i2c','vis','sx','dig','an','relay','us','dht','servo','reg','hb','sd','step'].includes(k)?Math.max(168,ps.length*18+30):Math.max(132,ps.length*12+24)));p.h=h;p.w=w;p.key=null;
  const piArt=`<rect x="25" y="28" width="250" height="165" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="2"/><rect x="46" y="48" width="70" height="54" rx="5" fill="#0f172a" stroke="#94a3b8"/><text x="81" y="70" text-anchor="middle" font-size="8" fill="#cbd5e1">Broadcom</text><text x="81" y="83" text-anchor="middle" font-size="8" fill="#cbd5e1">SoC</text><rect x="140" y="48" width="52" height="42" rx="4" fill="#111827" stroke="#94a3b8"/><rect x="201" y="48" width="54" height="42" rx="4" fill="#111827" stroke="#94a3b8"/><text x="166" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">RAM</text><text x="228" y="72" text-anchor="middle" font-size="7" fill="#e5e7eb">Power</text><rect x="48" y="124" width="80" height="40" rx="4" fill="#1e293b" stroke="#94a3b8"/><text x="88" y="140" text-anchor="middle" font-size="7" fill="#e5e7eb">USB / LAN</text><text x="88" y="151" text-anchor="middle" font-size="7" fill="#e5e7eb">connectors</text><rect x="151" y="124" width="100" height="40" rx="4" fill="#111827" stroke="#67e8f9"/><text x="201" y="140" text-anchor="middle" font-size="7" fill="#a5f3fc">40-pin header</text><text x="201" y="151" text-anchor="middle" font-size="6" fill="#a5f3fc">P1–P40</text>`;
  const ic=k=='piboard'?piArt:k=='disp'?dispSvg(p,id,w,h):`<g class="sh3d" pointer-events="none">${shape(p.t,k,id,d,p.st.ohm,k=='led'?LC[p.st.color||'red'][0]:k=='cap'?p.st.ctype:null)}</g>`+(['btn','sw','dig'].includes(k)?`<rect data-ico="${id}" x="56" y="26" width="68" height="52" rx="8" fill="transparent" style="cursor:pointer"/>`:'');
- return`<g id="g-${id}" class="${S.sel==id?'sel':''}" transform="translate(${p.x},${p.y})"><rect class="pb" data-drag="${id}" width="${w}" height="${h}" rx="10"/><text x="12" y="20" class="t">${k=='res'?fmtOhm(p.st.ohm||220):k=='bat'?(p.st.volt||5)+' V supply':d[0]}</text>`
+ return`<g id="g-${id}" class="${S.sel==id?'sel':''}" data-drag="${id}" transform="translate(${p.x},${p.y})"><rect class="pb" data-drag="${id}" width="${w}" height="${h}" rx="10"/><text x="12" y="20" class="t">${k=='res'?fmtOhm(p.st.ohm||220):k=='bat'?(p.st.volt||5)+' V supply':d[0]}</text>`
  +ic+ps.map((l,i)=>{const q=pinPos(p,i);if(k=='piboard')return `<circle class="pin" data-pin="${id}:${l}" cx="${q[0]}" cy="${q[1]}" r="3.4"/><text x="${q[0]+(q[2]=='l'?7:-7)}" y="${q[1]+2.4}" text-anchor="${q[2]=='l'?'start':'end'}" class="pl" style="font-size:5px">${l.slice(1)}</text>`;return(q[2]=='d'?`<line x1="${q[0]}" y1="${q[1]-12}" x2="${q[0]}" y2="${q[1]}" stroke="url(#gold)" stroke-width="2.5"/>`:'')+`<circle class="pin ${l=='VCC'?'p5':l=='GND'?'g':''}" data-pin="${id}:${l}" cx="${q[0]}" cy="${q[1]}" r="4.5"/><text x="${q[0]}" y="${q[1]+(q[2]=='d'?12+(i%2)*9:-8)}" text-anchor="middle" class="pl" style="font-size:6.5px">${l}</text>`}).join('')
  +`<text id="s-${id}" x="88" y="126" text-anchor="middle" class="ps"></text>`
  +'</g>'}
 function drawWires(){const bad=new Set(SO.bad.map(b=>b.r));
  $('#wl').innerHTML=S.wires.map((w,i)=>{const a=pp(w.a),b=pp(w.b),da=dv(w.a),db=dv(w.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,lane=((i%11)-5)*5+Math.floor(i/11)*2.5,nx=-dy/len,ny=dx/len;
  const c1x=a.x+da[0]+nx*lane,c1y=a.y+da[1]+ny*lane,c2x=b.x+db[0]+nx*lane,c2y=b.y+db[1]+ny*lane;
- return`<path class="wire" data-w="${i}" stroke="${bad.has(SO.f(w.a))?'#ff3b6b':w.c}" d="M${a.x},${a.y}C${c1x},${c1y} ${c2x},${c2y} ${b.x},${b.y}"/>`}).join('')}
+ return`<path class="wire" data-w="${i}" stroke="${bad.has(SO.f(w.a))?'#ff3b6b':w.c}" vector-effect="non-scaling-stroke" d="M${a.x},${a.y}C${c1x},${c1y} ${c2x},${c2y} ${b.x},${b.y}"/>`}).join('')}
+function drawPinOverlay(){const layer=$('#pin-overlay');if(!layer)return;let out='';S.bp.forEach(q=>{out+=`<circle class="pin vx-pin-top ${q.k||''}" data-pin="b:${q.l}" cx="${S.bx+q.x}" cy="${S.by+q.y}" r="7"/>`});S.parts.forEach(p=>pinsOf(p).forEach((name,i)=>{const q=pinPos(p,i);out+=`<circle class="pin vx-pin-top ${name==='VCC'?'p5':name==='GND'?'g':''}" data-pin="${p.id}:${name}" cx="${p.x+q[0]}" cy="${p.y+q[1]}" r="6.5"/>`}));layer.innerHTML=out}
 function renderPartSafely(p){
  try{return drawPart(p)}
  catch(error){
@@ -715,7 +716,7 @@ function renderPartSafely(p){
   return `<g class="vx-render-fallback" transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="9" fill="#17191d" stroke="#ff7043" stroke-width="2"/><text x="12" y="21" fill="#ff987a" font-size="10">Component preview unavailable</text><text x="12" y="42" fill="#eef1f4" font-size="10">${label}</text></g>`;
  }
 }
-function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(renderPartSafely).join('');const empty=$('#empty');if(empty){empty.hidden=S.parts.length>0;empty.style.display=S.parts.length?'none':'flex';}try{drawWires()}catch(error){console.warn('VOLTIX wire rendering failed:',error);$('#wl').innerHTML=''}save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
+function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(renderPartSafely).join('');const empty=$('#empty');if(empty){empty.hidden=S.parts.length>0;empty.style.display=S.parts.length?'none':'flex';}try{drawWires();drawPinOverlay()}catch(error){console.warn('VOLTIX wire/pin rendering failed:',error);$('#wl').innerHTML='';$('#pin-overlay').innerHTML=''}save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
 const U=[];let UR=0;
 function snap(){if(UR)return;const j=JSON.stringify({bt:S.bt,parts:S.parts,wires:S.wires,bx:S.bx,by:S.by,n:S.n});if(U[U.length-1]!==j){U.push(j);if(U.length>60)U.shift()}}
 function undo(){if(U.length<2)return toast('Nothing to undo.');U.pop();UR=1;Object.assign(S,JSON.parse(U[U.length-1]));S.sel=null;layout();$('#bd').value=S.bt;draw();UR=0;toast('Undone')}
@@ -1004,7 +1005,7 @@ function connect(a,b){if(a==b)return;if(a[0]!='b'&&a.split(':')[0]==b.split(':')
  if(S.wires.some(w=>(w.a==a&&w.b==b)||(w.a==b&&w.b==a)))return toast('Those pins are already connected.',1);
  if(bad2(kc(a),kc(b)))return toast('That would short the power supply (5V or 3V3 straight to GND). Wire blocked.',1);
  S.wires.push({a,b,c:wc(a,b)});drawWires();save()}
-function mark(){document.querySelectorAll('.pin.act').forEach(e=>e.classList.remove('act'));$('#pv').setAttribute('d','');if(S.pend){const e=document.querySelector(`[data-pin="${S.pend}"]`);e&&e.classList.add('act')}}
+function mark(){document.querySelectorAll('.pin.act').forEach(e=>e.classList.remove('act'));$('#pv').setAttribute('d','');if(S.pend)document.querySelectorAll(`[data-pin="${S.pend}"]`).forEach(e=>e.classList.add('act'))}
 const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
 //WS-START
 const WS={w:1800,h:1200};
@@ -1023,7 +1024,7 @@ function tidy(){const rank={bat:0,hb:1,sd:1,res:2,led:3},ps=[...S.parts].sort((a
 svg.addEventListener('wheel',e=>{e.preventDefault();const m=pt(e),w=Math.min(WS.w+400,Math.max(260,VB.w*(e.deltaY>0?1.12:.89))),r=w/VB.w;VB.x=m.x-(m.x-VB.x)*r;VB.y=m.y-(m.y-VB.y)*r;VB.h*=r;VB.w=w;setVB()},{passive:false});
 svg.addEventListener('dblclick',e=>{if(!(e.target.dataset||{}).pin){fit()}});
 svg.addEventListener('pointerover',e=>{H.hp=(e.target.dataset||{}).pin||null});svg.addEventListener('pointerleave',()=>H.hp=null);
-svg.addEventListener('pointerdown',e=>{const t=e.target.dataset||{};if(!t.pin&&t.w===undefined&&!t.ico&&!t.drag&&!e.target.closest('foreignObject'))PN={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y};
+svg.addEventListener('pointerdown',e=>{const t={...(e.target.dataset||{})};if(!t.drag){const hit=e.target.closest('[data-drag]');if(hit)t.drag=hit.dataset.drag}if(!t.pin&&t.w===undefined&&!t.ico&&!t.drag&&!e.target.closest('foreignObject'))PN={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y};
  if(t.pin){if(!S.pend)S.pend=t.pin;else{if(S.pend!=t.pin)connect(S.pend,t.pin);S.pend=null}mark();return}
  if(t.w!==undefined&&!S.pend){S.wires.splice(+t.w,1);drawWires();save();return}
  if(t.ico){const p=part(t.ico);S.sel=p.id;document.querySelectorAll('g.sel').forEach(g=>g.classList.remove('sel'));$('#g-'+p.id).classList.add('sel');if(p.k=='btn')p.st.on=1;else if(p.k=='sw'||p.k=='dig')p.st.on=p.st.on?0:1}
@@ -1032,7 +1033,7 @@ svg.addEventListener('pointerdown',e=>{const t=e.target.dataset||{};if(!t.pin&&t
 window.addEventListener('pointermove',e=>{H.mx=e.clientX;H.my=e.clientY;if(PN){const k=Math.max(VB.w/svg.clientWidth,VB.h/svg.clientHeight);VB.x=PN.vx-(e.clientX-PN.x)*k;VB.y=PN.vy-(e.clientY-PN.y)*k;setVB();return}const m=pt(e);
  if(S.pend){const a=pp(S.pend);$('#pv').setAttribute('d',`M${a.x},${a.y}L${m.x},${m.y}`)}
  if(D){const[x,y]=clampPos(D.id,Math.round(m.x-D.ox),Math.round(m.y-D.oy));if(D.id=='b'){S.bx=x;S.by=y}else{D.o.x=x;D.o.y=y}
-  $('#g-'+D.id).setAttribute('transform',`translate(${x},${y})`);drawWires()}});
+  $('#g-'+D.id).setAttribute('transform',`translate(${x},${y})`);drawWires();drawPinOverlay()}});
 window.addEventListener('pointerup',()=>{PN=null;S.parts.forEach(p=>{if(p.k=='btn')p.st.on=0});if(D){D=null;save()}});
 $('#pc').addEventListener('input',e=>{const k=e.target.dataset.dht;if(!k)return;const p=S.sel&&part(S.sel);if(!p||p.k!='dht')return;p.st[k]=k=='v'?(+e.target.value+10)/60:+e.target.value/100;const a=$('#vx-dht-temp'),b=$('#vx-dht-hum');if(a)a.textContent=(-10+p.st.v*60).toFixed(1)+' °C';if(b)b.textContent=Math.round(p.st.v2*100)+' %';save()});
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo()}if(e.key=='Escape'){S.pend=null;mark()}if((e.key=='Delete'||e.key=='Backspace')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))$('#del').click()});
@@ -1108,7 +1109,7 @@ layout();S.bt='uno';$('#bd').value='uno';S.parts=[];S.wires=[];S.n=0;S.sel=null;
 })();
 </script>
 <script src="assets/js/26-navigation-ux.js?v=20261110-navigation-ux"></script>
-<script src="assets/js/27-menu-behavior.js?v=20261110-builder-menus"></script><script src="assets/js/28-hardware-component-renderer.js?v=20261120-natural-pcb-v2"></script><script src="assets/js/29-builder-and-sensor-lab.js?v=20261218-sensor-units-v5"></script><script src="assets/js/30-component-inspector.js?v=20261218-sensor-click-open-v4"></script><script src="assets/js/31-physical-component-layouts.js?v=20261218-sensor-package-art-v6"></script>
+<script src="assets/js/27-menu-behavior.js?v=20261110-builder-menus"></script><script src="assets/js/28-hardware-component-renderer.js?v=20261120-natural-pcb-v2"></script><script src="assets/js/29-builder-and-sensor-lab.js?v=20261218-sensor-units-v5"></script><script src="assets/js/30-component-inspector.js?v=20261218-sensor-click-open-v4"></script><script src="assets/js/31-physical-component-layouts.js?v=20261218-wires-drag-v1"></script>
 <script src="assets/js/32-wire-ux.js?v=20261120-wire-ux"></script><script src="assets/js/33-component-atlas.js?v=20261120-atlas"></script>
 <script src="assets/js/34-3d-navigation-polish.js?v=20261120-3d-nav"></script>
 <script src="assets/js/35-teaching-guide.js?v=20261209-presenter-mode"></script></body></html>

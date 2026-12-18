@@ -4,10 +4,25 @@
   const $=s=>document.querySelector(s),root=$('#cvw')||$('#sim')||document.body;
   const style=document.createElement('style');
   style.textContent=`
-  #vx-builder-dock{position:absolute;z-index:35;left:12px;top:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:min(540px,calc(100% - 24px));padding:7px;background:#101a24eF;border:1px solid #3a4b5c;border-radius:11px;box-shadow:0 8px 24px #0006;backdrop-filter:blur(10px)}
-  #vx-builder-dock button{border:1px solid #415367;background:#1b2936;color:#e7f0f8;border-radius:7px;padding:7px 10px;font:600 11px Inter, sans-serif;cursor:pointer}
-  #vx-builder-dock button:hover,#vx-builder-dock button.active{border-color:#55d9d0;background:#183c43;color:#d7fffb}
-  #vx-builder-status{font:11px Inter,sans-serif;color:#a8bdcd;min-width:130px}
+  #vx-builder-dock{position:absolute;z-index:35;left:14px;top:14px;display:grid;grid-template-columns:auto 1fr;gap:9px 13px;align-items:center;width:min(510px,calc(100% - 28px));padding:11px 12px;background:linear-gradient(145deg,rgba(18,31,43,.98),rgba(9,18,27,.97));border:1px solid #344d5e;border-radius:13px;box-shadow:0 12px 32px #0008;backdrop-filter:blur(14px)}
+  #vx-builder-dock .vx-wire-brand{display:flex;align-items:center;gap:8px;grid-column:1/-1;padding-bottom:8px;border-bottom:1px solid #2c414f}
+  #vx-builder-dock .vx-wire-brand-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#173c40;color:#7ce6d8;font-size:16px}
+  #vx-builder-dock .vx-wire-brand strong{display:block;color:#eaf3f7;font:700 11px Inter,sans-serif;letter-spacing:.08em}
+  #vx-builder-dock .vx-wire-brand small{display:block;margin-top:2px;color:#8da5b5;font:10px Inter,sans-serif}
+  #vx-builder-dock .vx-wire-actions{display:flex;flex-wrap:wrap;gap:6px}
+  #vx-builder-dock button{border:1px solid #3a5363;background:#192a37;color:#dce8ee;border-radius:8px;padding:8px 10px;font:650 10px Inter,sans-serif;cursor:pointer;transition:background .12s,border-color .12s}
+  #vx-builder-dock button:hover{border-color:#63cfc5;background:#1d3b43;color:#effffc}
+  #vx-builder-dock button.active{border-color:#4bcbbd;background:#164047;color:#cffff7;box-shadow:inset 0 0 0 1px #4bcbbd22}
+  #vx-builder-dock button:focus-visible{outline:2px solid #70e4d8;outline-offset:2px}
+  #vx-builder-dock #vx-clear-wires{border-color:#68434a;color:#ffc1c8}
+  #vx-builder-dock #vx-clear-wires:hover{background:#40252d;border-color:#c66c79}
+  #vx-builder-status{display:flex;align-items:center;gap:7px;min-width:0;color:#a9bfcc;font:10px Inter,sans-serif;line-height:1.45}
+  #vx-builder-status:before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:#64d9c9;box-shadow:0 0 8px #64d9c966}
+  #vx-builder-dock .vx-wire-legend{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;padding-top:7px;border-top:1px solid #293d4b;color:#8fa4b2;font:9px Inter,sans-serif}
+  #vx-builder-dock .vx-wire-legend span{display:inline-flex;align-items:center;gap:5px}
+  #vx-builder-dock .vx-wire-legend i{width:15px;height:3px;border-radius:9px;display:inline-block}
+  #vx-builder-dock .vx-wire-helptext{grid-column:1/-1;color:#8196a5;font:9px Inter,sans-serif}
+  @media(max-width:700px){#vx-builder-dock{position:relative;left:auto;top:auto;margin:6px;width:calc(100% - 12px);max-width:none;grid-template-columns:1fr}#vx-builder-dock .vx-wire-brand,#vx-builder-dock .vx-wire-legend,#vx-builder-dock .vx-wire-helptext{grid-column:1}#vx-builder-dock .vx-wire-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#vx-builder-dock button{min-height:36px}}
   #vx-sensor-panel{position:absolute;z-index:34;right:12px;bottom:12px;width:min(280px,calc(100% - 24px));max-height:min(52%,390px);overflow:auto;background:#111c27f2;border:1px solid #3b4e60;border-radius:12px;padding:12px;color:#e5edf5;box-shadow:0 12px 30px #0008;backdrop-filter:blur(12px);display:none}
   #vx-sensor-panel.open{display:block}
   #vx-sensor-panel h3{font:700 13px Inter,sans-serif;margin:0 0 4px}
@@ -58,7 +73,7 @@
   `;
   document.head.appendChild(style);
   const dock=document.createElement('div');dock.id='vx-builder-dock';
-  dock.innerHTML='<button id="vx-wire-help" class="active">Wire: click pin → pin</button><button id="vx-auto-wire">Auto-wire selected</button><button id="vx-undo-wire">Undo wire</button><button id="vx-clear-wires">Clear wires</button><span id="vx-builder-status">Select a pin to begin wiring.</span>';
+  dock.innerHTML='<div class="vx-wire-brand"><span class="vx-wire-brand-icon">⌁</span><div><strong>WIRING STUDIO</strong><small>Build and manage circuit connections</small></div></div><div class="vx-wire-actions"><button id="vx-wire-help" class="active" title="Click a source pin, then a destination pin">Connect pins</button><button id="vx-cancel-wire" title="Cancel the current connection">Cancel connection</button><button id="vx-undo-wire" title="Remove the most recent wire">Undo last</button><button id="vx-clear-wires" title="Remove all wires">Clear all</button></div><span id="vx-builder-status" role="status" aria-live="polite">Ready · select the first pin.</span><div class="vx-wire-legend"><span><i style="background:#ff6b8b"></i>Power</span><span><i style="background:#a5b4fc"></i>Ground</span><span><i style="background:#7dd3fc"></i>Signal / data</span></div><div class="vx-wire-helptext">Click pin → click destination pin · Click an existing wire to remove it · Esc cancels</div>';
   const panel=document.createElement('section');panel.id='vx-sensor-panel';
   panel.innerHTML='<div class="vx-sensor-head"><h3>Sensor controls</h3><button id="vx-sensor-close">Close</button></div><p>Adjust the selected sensor. Changes are applied to the simulation immediately.</p><div id="vx-sensor-controls"></div>';
   root.append(dock);
@@ -129,8 +144,8 @@
   $('#vx-sensor-close').onclick=()=>{const p=typeof S!=='undefined'&&S.parts.find(x=>x.id===S.sel);if(p)dismissedSensorId=p.id;panel.classList.remove('open');if(window.VOLTIXInspector)window.VOLTIXInspector.close()};
   dock.addEventListener('click',e=>{
     const id=e.target.id;
-    if(id==='vx-wire-help'){S.pend=null;mark();status('Click one pin, then the pin it connects to. Press Esc to cancel.')}
-    if(id==='vx-auto-wire'){const b=$('#awb');if(b)b.click();else status('Select a part first.')}
+    if(id==='vx-wire-help'){S.pend=null;mark();$('#vx-wire-help').classList.add('active');status('Ready · click the first pin.')}
+    if(id==='vx-cancel-wire'){S.pend=null;mark();status('Connection cancelled · select a pin to start again.')}
     if(id==='vx-undo-wire'){if(!S.wires.length)return status('There are no wires to undo.');S.wires.pop();S.pend=null;drawWires();draw();status('Last wire removed.')}
     if(id==='vx-clear-wires'){if(!S.wires.length)return status('There are no wires to clear.');if(!confirm('Remove every wire from this circuit?'))return;S.wires=[];S.pend=null;drawWires();draw();status('All wires cleared.')}
   });

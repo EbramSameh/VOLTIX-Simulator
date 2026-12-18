@@ -937,7 +937,7 @@ async function runSim(){stop();if(H.boardBurnt){toast('This microcontroller is d
   const[su,lp]=await fn(...names.map(n=>api[n]));
   if(su)await su();
   while(H.tok==t&&lp){await lp();await new Promise(r=>setTimeout(r,4))}
- }catch(e){if(e!=='stop'){out('\n❌ '+(e&&e.message||e)+'\n');if(e&&e.name=='EvalError')out('This viewer blocks running code. Open W.E.S in its own tab.\n')}}}
+ }catch(e){if(e!=='stop'){const message=e&&e.message||String(e);stop();out('\n❌ '+message+'\n');if(e&&e.name=='EvalError')out('This viewer blocks running code. Open W.E.S in its own tab.\n')}}}
 function tick(now){const dt=Math.min(.05,(now-(tick.l||now))/1000);tick.l=now;solve();MN=mna(dt*(H.run?H.sp:1));
  const B=BD[S.bt],vcc=B[1],{W,f}=SO,pr=[];let fr=0;
  SO.bad.forEach(b=>pr.push(`⚡ Short circuit: ${b.m} are wired together. Remove one of those wires.`));

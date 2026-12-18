@@ -56,3 +56,10 @@ body:not([data-r=sim])>header,body:not([data-r=sim])>main,body:not([data-r=sim])
 #pl .wire:hover{stroke-width:5.4;opacity:1}
 #empty[hidden]{display:none!important}
 #empty[hidden]{display:none!important}
+/* Connection points stay visible above wire paths. */
+#pin-overlay{pointer-events:none}
+#pin-overlay .vx-pin-top{pointer-events:all;fill:#172633;stroke:#e5edf5;stroke-width:2.4;filter:drop-shadow(0 1px 2px #000d);cursor:crosshair}
+#pin-overlay .vx-pin-top:hover,#pin-overlay .vx-pin-top.act{fill:#8ff4e5;stroke:#fff;stroke-width:3}
+#pin-overlay .vx-pin-top.p5,#pin-overlay .vx-pin-top.p3{fill:#5a2935;stroke:#ff8297}
+#pin-overlay .vx-pin-top.g{fill:#163d50;stroke:#8bdcff}
+.wire{filter:drop-shadow(0 1px 2px #000e);stroke-linejoin:round}

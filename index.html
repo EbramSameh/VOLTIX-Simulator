@@ -715,7 +715,7 @@ function renderPartSafely(p){
   return `<g class="vx-render-fallback" transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="9" fill="#17191d" stroke="#ff7043" stroke-width="2"/><text x="12" y="21" fill="#ff987a" font-size="10">Component preview unavailable</text><text x="12" y="42" fill="#eef1f4" font-size="10">${label}</text></g>`;
  }
 }
-function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(renderPartSafely).join('');try{drawWires()}catch(error){console.warn('VOLTIX wire rendering failed:',error);$('#wl').innerHTML=''}save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
+function draw(){clampAll();$('#pl').innerHTML=drawBoard2()+S.parts.map(renderPartSafely).join('');const empty=$('#empty');if(empty)empty.hidden=S.parts.length>0;try{drawWires()}catch(error){console.warn('VOLTIX wire rendering failed:',error);$('#wl').innerHTML=''}save();if(window.VOLTIXRefreshAIOutputs)window.VOLTIXRefreshAIOutputs()}
 const U=[];let UR=0;
 function snap(){if(UR)return;const j=JSON.stringify({bt:S.bt,parts:S.parts,wires:S.wires,bx:S.bx,by:S.by,n:S.n});if(U[U.length-1]!==j){U.push(j);if(U.length>60)U.shift()}}
 function undo(){if(U.length<2)return toast('Nothing to undo.');U.pop();UR=1;Object.assign(S,JSON.parse(U[U.length-1]));S.sel=null;layout();$('#bd').value=S.bt;draw();UR=0;toast('Undone')}

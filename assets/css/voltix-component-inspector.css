@@ -57,3 +57,15 @@
 #vx-component-controls-toggle{margin-right:5px}
 #vx-component-controls-toggle:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:720px){#props.vx-component-inspector{right:8px!important;left:8px!important;bottom:50px!important;width:auto!important;max-height:42vh!important}}
+
+/* Keep sensor stimulus controls in the inspector flow instead of floating over it. */
+#props.vx-component-inspector #vx-sensor-panel.vx-inspector-sensor-panel{
+  position:relative;inset:auto;right:auto;bottom:auto;left:auto;
+  display:none;width:auto;max-width:none;max-height:none;overflow:visible;
+  margin:12px 0 0;padding:12px;box-shadow:none;backdrop-filter:none;
+}
+#props.vx-component-inspector #vx-sensor-panel.vx-inspector-sensor-panel.open{display:block}
+#props.vx-component-inspector #vx-sensor-panel .vx-dht-readouts strong{font-size:clamp(20px,4vw,25px)}
+@media(max-width:720px){
+ #props.vx-component-inspector #vx-sensor-panel.vx-inspector-sensor-panel{margin-top:9px;padding:10px}
+}

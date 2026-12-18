@@ -136,6 +136,7 @@
     const pin=e.target.closest&&e.target.closest('[data-pin]');
     if(pin){const name=pin.dataset.pin;status(S.pend?'Choose the destination pin.':'Start: '+name);setTimeout(()=>{if(!S.pend)status('Wire complete. Click another pin to start a new wire.')},80)}
   };
+  svg.addEventListener('pointerdown',e=>{const target=e.target.closest&&e.target.closest('[data-drag]');if(target&&target.dataset.drag===dismissedSensorId)dismissedSensorId=null;},true);
   svg.addEventListener('pointerdown',pinObserver);
   svg.addEventListener('click',e=>{if(e.target.closest('[data-pin]'))setTimeout(renderSensor,0);},true);
   svg.addEventListener('pointerup',()=>setTimeout(renderSensor,0),true);

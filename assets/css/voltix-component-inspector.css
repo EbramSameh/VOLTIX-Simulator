@@ -69,3 +69,4 @@
 @media(max-width:720px){
  #props.vx-component-inspector #vx-sensor-panel.vx-inspector-sensor-panel{margin-top:9px;padding:10px}
 }
+#props.vx-component-inspector.vx-inspector-closed{display:none!important}

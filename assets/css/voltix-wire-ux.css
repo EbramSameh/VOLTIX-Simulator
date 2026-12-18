@@ -39,3 +39,10 @@
   #wtb span{min-width:38px!important;font-size:9px!important}
 }
 @media(prefers-reduced-motion:reduce){#wl .wire{transition:none}}
+
+/* Easier wire selection without covering the visible connection line. */
+#wl .wire-hit{fill:none!important;stroke:transparent!important;stroke-width:18px!important;pointer-events:stroke!important;cursor:pointer!important}
+#wl .wire-hit:focus{outline:none!important;stroke:rgba(91,221,207,.24)!important;stroke-width:18px!important}
+#wl .wire{pointer-events:none!important}
+#wl .wire-hit:focus-visible{stroke:rgba(91,221,207,.3)!important;stroke-width:20px!important}
+@media(max-width:700px){#wl .wire-hit{stroke-width:22px!important}}

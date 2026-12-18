@@ -199,7 +199,7 @@
     const title=k==='res'?fmtOhm(p.st.ohm||220):k==='bat'?(p.st.volt||5)+' V supply':d[0];
     const controls=sl.map((s,i)=>`<foreignObject x="12" y="${h-28-(sl.length-1-i)*24}" width="114" height="22"><input type="range" min="0" max="100" value="${Math.round(p.st[s]*100)}" data-p="${id}" data-s="${s}" title="${s==='v2'?'Humidity':k==='dht'?'Temperature':k==='us'?'Distance':'Level'}"/></foreignObject>`).join('');
     const labelsMarkup=pinMarkup(p,w,h);
-    return `<g id="g-${id}" class="${S.sel===id?'sel':''} vx-physical-part ${boardModule?'vx-board-module':'vx-component-package'}" transform="translate(${p.x},${p.y})">
+    return `<g id="g-${id}" class="${S.sel===id?'sel':''} vx-physical-part ${boardModule?'vx-board-module':'vx-component-package'}" data-drag="${id}" transform="translate(${p.x},${p.y})">
       <rect class="pb" data-drag="${id}" width="${w}" height="${h}" rx="${isThrough(p)?7:9}"/>
       ${pcb}
       <text x="12" y="17" class="t vx-part-title">${esc(title)}</text>

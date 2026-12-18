@@ -70,3 +70,51 @@
  #props.vx-component-inspector #vx-sensor-panel.vx-inspector-sensor-panel{margin-top:9px;padding:10px}
 }
 #props.vx-component-inspector.vx-inspector-closed{display:none!important}
+
+/* Expanded engineering inspector: clear sections and direct placement controls. */
+#props.vx-component-inspector{
+  width:min(440px,calc(100% - 24px))!important;
+  max-height:min(62vh,620px)!important;
+  padding:13px!important;
+  background:linear-gradient(155deg,rgba(23,37,50,.99),rgba(8,16,25,.99))!important;
+  border-color:#456071!important;
+}
+#props.vx-component-inspector .vx-inspector-head{
+  position:sticky;top:-13px;z-index:3;
+  margin:-13px -13px 10px;padding:12px 13px 9px;
+  background:linear-gradient(180deg,#172635 85%,rgba(23,38,53,.94));
+  border-bottom:1px solid #334b5b;
+}
+#props.vx-component-inspector .vx-inspector-hero{padding:9px;margin-bottom:9px}
+#props.vx-component-inspector .vx-inspector-art{flex-basis:88px;width:88px;height:72px}
+#props.vx-component-inspector .vx-inspector-art svg{width:80px;height:66px}
+#props.vx-component-inspector .vx-inspector-meta{margin-bottom:9px}
+#props.vx-component-inspector .vx-inspector-pins{padding:8px;margin-bottom:9px}
+.vx-inspector-position{
+  margin:0 0 11px;padding:10px;
+  border:1px solid #344d5e;border-radius:10px;
+  background:linear-gradient(135deg,#142532,#101c27);
+}
+.vx-inspector-position-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vx-inspector-position-grid label{display:grid;gap:5px;color:#a9bdca;font:700 10px Inter,sans-serif}
+.vx-inspector-position-grid input{
+  width:100%;min-width:0;box-sizing:border-box;
+  padding:8px 9px;border:1px solid #3b586a;border-radius:7px;
+  background:#09141e;color:#eff8fb;font:12px 'JetBrains Mono',monospace;
+}
+.vx-inspector-position-grid input:focus{outline:2px solid #55d9cd;outline-offset:1px}
+.vx-inspector-delete{
+  margin-top:9px;padding:7px 10px;border:1px solid #79444b;
+  border-radius:7px;background:#351f29;color:#ffc6cb;
+  font:700 10px Inter,sans-serif;cursor:pointer;
+}
+.vx-inspector-delete:hover{background:#512630;border-color:#e17b85}
+#props.vx-component-inspector .vx-inspector-controls-label{
+  position:sticky;top:40px;z-index:2;padding:8px 0;
+  background:#101c27;
+}
+#props.vx-component-inspector #pc{gap:10px!important}
+@media(max-width:720px){
+ #props.vx-component-inspector{max-height:58vh!important}
+ #props.vx-component-inspector .vx-inspector-head{top:-11px;margin:-11px -11px 9px;padding:10px 11px 8px}
+}

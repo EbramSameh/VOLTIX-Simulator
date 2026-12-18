@@ -99,5 +99,6 @@
     const g=$('#g-'+D.id);if(g)g.setAttribute('transform','translate('+x+','+y+')');
     drawWires();if(typeof drawPinOverlay==='function')drawPinOverlay();
   });
+  try{drawRoutedWires()}catch(error){console.warn('VOLTIX wire routing refresh failed:',error)}
   window.VOLTIXInterferenceFix={version:'1.0',routedWires:true,wireLayer:'behind-components',dragCollisionPrevention:true};
 })();

@@ -82,6 +82,7 @@
       if(art&&['res','ind','dio','fuse'].includes(p.t))art.setAttribute('transform','translate('+Math.max(0,((p.w||144)-144)/2)+',0)');
       // Pi artwork already uses full-board coordinates, so it must not be shifted.
       if(art&&p.k==='piboard')art.removeAttribute('transform');
+      g.classList.add('vx-k-'+p.k);
       // Some artwork has no live element; add an empty one so Run does not crash.
       if(!document.getElementById('c-'+p.id)){const c=document.createElementNS(svgNS,'g');c.id='c-'+p.id;g.appendChild(c);}
     });
@@ -89,6 +90,9 @@
   window.drawWires=drawRoutedWires;
   const wireStyle=document.createElement('style');
   wireStyle.textContent=`
+    #pl .vx-k-btn .ps{display:none}
+    #pl .vx-k-btn,#pl .vx-k-sw,#pl .vx-k-dig{cursor:pointer}
+    #pl .vx-down .vx-part-art{filter:brightness(1.6) drop-shadow(0 0 6px #5eead4)}
     #wl path.wire{stroke-width:5px!important}
     body[data-r=sim] .vx-workbar-brand{margin-left:240px!important}
     #pl .vx-physical-part .vx-part-title{font-size:13px;font-weight:700}
@@ -125,4 +129,25 @@
   });
   try{drawRoutedWires()}catch(error){console.warn('VOLTIX wire routing refresh failed:',error)}
   window.VOLTIXInterferenceFix={version:'1.0',routedWires:true,wireLayer:'behind-components',dragCollisionPrevention:true};
+
+  // The drawings ignore the mouse, so handle presses on the whole part.
+  const canvas=document.getElementById('cv');
+  let held=null;
+  const closeControls=()=>setTimeout(()=>document.querySelector('#props .vx-inspector-close')?.click(),90);
+  canvas.addEventListener('pointerdown',e=>{
+    const t=e.target;
+    if(t.dataset.pin||t.dataset.ico||t.closest('foreignObject'))return;
+    const g=t.closest('[data-drag]'),p=g&&S.parts.find(q=>q.id===g.dataset.drag);
+    if(!p||!['btn','sw','dig'].includes(p.k))return;
+    held={p,x:e.clientX,y:e.clientY};
+    if(p.k==='btn'){p.st.on=1;document.getElementById('g-'+p.id)?.classList.add('vx-down');}
+  });
+  window.addEventListener('pointerup',e=>{
+    if(!held)return;
+    const {p,x,y}=held;held=null;
+    if(p.k==='btn')p.st.on=0;
+    else if(Math.hypot(e.clientX-x,e.clientY-y)<6)p.st.on=p.st.on?0:1; // dragging does not toggle
+    const g=document.getElementById('g-'+p.id);g?.classList.toggle('vx-down',!!p.st.on);
+    closeControls();
+  });
 })();

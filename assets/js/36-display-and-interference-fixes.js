@@ -66,13 +66,14 @@
       const pts=[a,...middle,b];
       for(let j=1;j<pts.length;j++)prior.push([pts[j-1],pts[j]]);
       const d=pathData(pts),bad=SO.bad.some(q=>q.r===SO.f(wire.a)||q.r===SO.f(wire.b));
-      const kinds=[kc(wire.a),kc(wire.b)],palette=['#43c6d9','#8298f5','#59c995','#c49af2','#e4a85e','#e58fa9'];
+      const kinds=[kc(wire.a),kc(wire.b)],palette=['#43c6d9','#8298f5','#59c995','#c49af2','#e4a85e','#6fd3a5'];
       const color=bad?'#ff3b6b':kinds.some(k=>['p5','pv'].includes(k))?'#f06b5d':kinds.includes('p3')?'#e6b65f':kinds.includes('g')?'#91a0ad':palette[i%palette.length];
       const label=(r)=>r[0]==='b'?r.slice(2):((S.parts.find(p=>p.id===r.split(':')[0])||{t:'part'}).t.toUpperCase()+'.'+r.split(':')[1]);
       return '<path class="wire-hit" data-w="'+i+'" tabindex="0" role="button" aria-label="Remove wire '+(i+1)+'" d="'+d+'"/>'+
         '<path class="wire" data-w="'+i+'" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"><title>'+label(wire.a)+' → '+label(wire.b)+'</title></path>';
     }).join('');
-    wl.innerHTML=markup;
+    const ends={};S.wires.forEach(w=>[w.a,w.b].forEach(r=>ends[r]=(ends[r]||0)+1));
+    wl.innerHTML=markup+Object.keys(ends).filter(r=>ends[r]>1).map(r=>{const q=pp(r);return '<circle cx="'+q.x+'" cy="'+q.y+'" r="8" fill="#fff" pointer-events="none"/>';}).join('');
     S.parts.forEach(p=>{
       const g=document.getElementById('g-'+p.id);if(!g)return;
       const title=g.querySelector('.vx-part-title');
@@ -83,6 +84,19 @@
       // Pi artwork already uses full-board coordinates, so it must not be shifted.
       if(art&&p.k==='piboard')art.removeAttribute('transform');
       g.classList.add('vx-k-'+p.k);
+      if(!document.getElementById('i-'+p.id)){const n=document.createElementNS(svgNS,'g');n.id='i-'+p.id;g.appendChild(n);}
+      // Legs: join every pin to the drawing so no pin floats on its own.
+      if(art&&!['res','ind','dio','fuse','piboard','disp'].includes(p.k)){
+        g.querySelector('.vx-legs')?.remove();
+        const b=art.getBBox(),m=art.transform.baseVal.consolidate(),ox=m?m.matrix.e:0,oy=m?m.matrix.f:0;
+        if(b.width){
+          const l=b.x+ox+6,r=b.x+ox+b.width-6,t=b.y+oy+6,u=b.y+oy+b.height-6,clamp=(v,a,c)=>Math.max(a,Math.min(c,v));
+          const legs=document.createElementNS(svgNS,'path');
+          legs.setAttribute('class','vx-legs');legs.setAttribute('pointer-events','none');
+          legs.setAttribute('d',pinsOf(p).map((n,i)=>{const [x,y]=pinPos(p,i);return x<l||x>r?(y>u?'M'+x+' '+y+'V'+u+'H'+clamp(x,l,r):'M'+x+' '+y+'H'+(x<l?l-16:r+16)+'V'+clamp(y,t,u)+'H'+clamp(x,l,r)):'M'+x+' '+y+'V'+clamp(y,t,u);}).join(''));
+          g.insertBefore(legs,art);
+        }
+      }
       // Some artwork has no live element; add an empty one so Run does not crash.
       if(!document.getElementById('c-'+p.id)){const c=document.createElementNS(svgNS,'g');c.id='c-'+p.id;g.appendChild(c);}
     });
@@ -90,6 +104,7 @@
   window.drawWires=drawRoutedWires;
   const wireStyle=document.createElement('style');
   wireStyle.textContent=`
+    #pl .vx-legs{fill:none;stroke:#d9b46a;stroke-width:3;stroke-linejoin:round}
     #pl .vx-k-btn .ps{display:none}
     #pl .vx-k-btn,#pl .vx-k-sw,#pl .vx-k-dig{cursor:pointer}
     #pl .vx-down .vx-part-art{filter:brightness(1.6) drop-shadow(0 0 6px #5eead4)}
@@ -150,4 +165,14 @@
     const g=document.getElementById('g-'+p.id);g?.classList.toggle('vx-down',!!p.st.on);
     closeControls();
   });
+
+  // Keep Code, Serial and Diagnostics visible; the other tabs sit under More.
+  const tabs=document.querySelector('nav.tabs');
+  if(tabs){
+    const extra=['gw','sig','meas'].map(t=>tabs.querySelector('[data-t="'+t+'"]')).filter(Boolean);
+    const more=document.createElement('button');more.type='button';more.textContent='More';
+    let open=false;const show=()=>{extra.forEach(b=>b.style.display=open?'':'none');more.textContent=open?'Less':'More';};
+    more.onclick=e=>{e.stopPropagation();open=!open;show();};
+    tabs.append(more);show();
+  }
 })();

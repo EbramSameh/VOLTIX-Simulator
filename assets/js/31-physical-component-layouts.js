@@ -206,7 +206,7 @@
       <rect class="pb" data-drag="${id}" width="${w}" height="${h}" rx="${isThrough(p)?7:9}"/>
       ${pcb}
       <text x="12" y="17" class="t vx-part-title">${esc(title)}</text>
-      <g class="vx-part-art" pointer-events="none" ${k==='disp'?'':`transform="translate(${t==='seg7'?(w-176)/2:t==='l298'?0:Math.max(0,(w-144)/2)},${t==='seg7'?(h-104)/2:t==='l298'?0:Math.max(12,(h-104)/2)})`}>${art}</g>
+      <g class="vx-part-art" pointer-events="none" ${k==='disp'?'':`transform="translate(${t==='seg7'?(w-176)/2:t==='l298'?0:Math.max(0,(w-144)/2)},${t==='seg7'?(h-104)/2:t==='l298'?0:Math.max(12,(h-104)/2)})"`}>${art}</g>
       ${labelsMarkup}${controls}
       <text id="s-${id}" x="${w/2}" y="${h-24}" text-anchor="middle" class="ps"></text>
     </g>`;

@@ -20,30 +20,37 @@
     return true;
   });
   const length=pts=>pts.slice(1).reduce((n,p,i)=>n+Math.abs(p.x-pts[i].x)+Math.abs(p.y-pts[i].y),0);
+  // Shortest right-angle path around every body, with a small cost for turns and shared lanes.
   function route(a,b,obs,prior){
-    const xs=[(a.x+b.x)/2],ys=[(a.y+b.y)/2];
-    obs.forEach(r=>{xs.push(r.x-20,r.x+r.w+20);ys.push(r.y-20,r.y+r.h+20)});
-    const candidates=[
-      [a,{x:a.x,y:b.y},b],
-      [a,{x:b.x,y:a.y},b]
-    ];
-    xs.forEach(x=>candidates.push([a,{x,y:a.y},{x,y:b.y},b]));
-    ys.forEach(y=>candidates.push([a,{x:a.x,y},{x:b.x,y},b]));
-    let best=null,bestScore=Infinity;
-    for(const raw of candidates){
-      const pts=raw.filter((p,i)=>!i||Math.abs(p.x-raw[i-1].x)>.5||Math.abs(p.y-raw[i-1].y)>.5);
-      if(pts.slice(1).some((p,i)=>blocked(pts[i],p,obs)))continue;
-      let score=length(pts)+Math.max(0,pts.length-2)*18;
-      for(const [u,v] of prior)for(let i=1;i<pts.length;i++){
-        const p=pts[i-1],q=pts[i];
-        if((Math.abs(p.x-q.x)<.5&&Math.abs(u.x-v.x)<.5&&Math.abs(p.x-u.x)<.5&&Math.max(Math.min(p.y,q.y),Math.min(u.y,v.y))<Math.min(Math.max(p.y,q.y),Math.max(u.y,v.y)))||
-           (Math.abs(p.y-q.y)<.5&&Math.abs(u.y-v.y)<.5&&Math.abs(p.y-u.y)<.5&&Math.max(Math.min(p.x,q.x),Math.min(u.x,v.x))<Math.min(Math.max(p.x,q.x),Math.max(u.x,v.x))))score+=110;
-        else if((Math.abs(p.x-q.x)<.5&&Math.abs(u.y-v.y)<.5&&u.x>Math.min(p.x,q.x)&&u.x<Math.max(p.x,q.x)&&p.y>Math.min(u.y,v.y)&&p.y<Math.max(u.y,v.y))||
-                (Math.abs(p.y-q.y)<.5&&Math.abs(u.x-v.x)<.5&&p.x>Math.min(u.x,v.x)&&p.x<Math.max(u.x,v.x)&&u.y>Math.min(p.y,q.y)&&u.y<Math.max(p.y,q.y)))score+=70;
-      }
-      if(score<bestScore){bestScore=score;best=pts}
+    const uniq=v=>[...new Set(v.map(Math.round))].sort((m,n)=>m-n);
+    const xs=uniq([a.x,b.x,(a.x+b.x)/2,...obs.flatMap(r=>[r.x-6,r.x+r.w+6,r.x-18,r.x+r.w+18])]);
+    const ys=uniq([a.y,b.y,(a.y+b.y)/2,...obs.flatMap(r=>[r.y-6,r.y+r.h+6,r.y-18,r.y+r.h+18])]);
+    const at=(x,y)=>({x:xs[x],y:ys[y]}),sx=xs.indexOf(Math.round(a.x)),sy=ys.indexOf(Math.round(a.y));
+    const open=[[0,sx,sy,-1,[at(sx,sy)]]],seen=new Set();
+    while(open.length){
+      let m=0;for(let i=1;i<open.length;i++)if(open[i][0]<open[m][0])m=i;
+      const [cost,x,y,dir,path]=open.splice(m,1)[0],key=x+','+y+','+dir;
+      if(seen.has(key))continue;seen.add(key);
+      if(xs[x]===Math.round(b.x)&&ys[y]===Math.round(b.y))return [a,...path.slice(1,-1),b];
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy],d)=>{
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=xs.length||ny>=ys.length)return;
+        const p=at(x,y),q=at(nx,ny);if(blocked(p,q,obs))return;
+        const shared=prior.some(([u,v])=>dy===0?Math.abs(u.y-v.y)<1&&Math.abs(u.y-p.y)<6&&Math.max(Math.min(p.x,q.x),Math.min(u.x,v.x))<Math.min(Math.max(p.x,q.x),Math.max(u.x,v.x))
+          :Math.abs(u.x-v.x)<1&&Math.abs(u.x-p.x)<6&&Math.max(Math.min(p.y,q.y),Math.min(u.y,v.y))<Math.min(Math.max(p.y,q.y),Math.max(u.y,v.y)));
+        const len=Math.abs(q.x-p.x)+Math.abs(q.y-p.y);
+        open.push([cost+len*(shared?4:1)+(dir>=0&&dir!==d?30:0),nx,ny,d,[...path,q]]);
+      });
     }
-    return best||[a,{x:a.x,y:b.y},b];
+    return [a,{x:a.x,y:b.y},b];
+  }
+  // Walk straight out of the pin until the point is clear of its own component.
+  function escape(pin,d,ref){
+    const boxes=rects().filter(r=>pin.x>=r.x-9&&pin.x<=r.x+r.w+9&&pin.y>=r.y-9&&pin.y<=r.y+r.h+9);
+    let [dx,dy]=[Math.sign(d[0]),Math.sign(d[1])];
+    if(!dx&&!dy)dy=1;
+    const p={x:pin.x+d[0],y:pin.y+d[1]};
+    for(let i=0;i<200&&boxes.some(r=>p.x>r.x-9&&p.x<r.x+r.w+9&&p.y>r.y-9&&p.y<r.y+r.h+9);i++){p.x+=dx*3;p.y+=dy*3;}
+    return {x:Math.round(p.x),y:Math.round(p.y)};
   }
   function pathData(points){
     const pts=points.filter((p,i)=>!i||Math.abs(p.x-points[i-1].x)>.1||Math.abs(p.y-points[i-1].y)>.1);
@@ -53,8 +60,8 @@
     const prior=[];
     const markup=S.wires.map((wire,i)=>{
       const a=pp(wire.a),b=pp(wire.b),da=dv(wire.a),db=dv(wire.b);
-      const start={x:a.x+da[0],y:a.y+da[1]},end={x:b.x+db[0],y:b.y+db[1]};
-      const obs=rects(owner(wire.a),owner(wire.b)).map(r=>({x:r.x-12,y:r.y-12,w:r.w+24,h:r.h+24}));
+      const start=escape(a,da),end=escape(b,db);
+      const obs=rects().map(r=>({x:r.x-4,y:r.y-4,w:r.w+8,h:r.h+8}));
       const middle=route(start,end,obs,prior);
       const pts=[a,...middle,b];
       for(let j=1;j<pts.length;j++)prior.push([pts[j-1],pts[j]]);
@@ -66,10 +73,23 @@
         '<path class="wire" data-w="'+i+'" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"><title>'+label(wire.a)+' → '+label(wire.b)+'</title></path>';
     }).join('');
     wl.innerHTML=markup;
+    S.parts.forEach(p=>{
+      const g=document.getElementById('g-'+p.id);if(!g)return;
+      const title=g.querySelector('.vx-part-title');
+      if(title){title.setAttribute('x',(p.w||144)/2);title.setAttribute('text-anchor','middle');}
+      // Two-lead parts: line the drawing up with its pins (it was drawn 12px too low).
+      const art=g.querySelector('.vx-part-art');
+      if(art&&['res','ind','dio','fuse'].includes(p.t))art.setAttribute('transform','translate('+Math.max(0,((p.w||144)-144)/2)+',0)');
+      // Some artwork has no live element; add an empty one so Run does not crash.
+      if(!document.getElementById('c-'+p.id)){const c=document.createElementNS(svgNS,'g');c.id='c-'+p.id;g.appendChild(c);}
+    });
   }
   window.drawWires=drawRoutedWires;
   const wireStyle=document.createElement('style');
   wireStyle.textContent=`
+    #pl .vx-physical-part .vx-part-title{font-size:13px;font-weight:700}
+    #pl .vx-pin-label{font-size:10px;font-weight:700;fill:#fff;stroke:#0f1b28;stroke-width:3px;paint-order:stroke}
+    #pl .ps{font-size:11px}
     #wl .wire-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
     #wl .wire{filter:drop-shadow(0 1px 1px #0008)}
     #wl .wire-hit:focus{stroke:#ffffff55;outline:none}

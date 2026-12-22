@@ -70,7 +70,7 @@
       const color=bad?'#ff3b6b':kinds.some(k=>['p5','pv'].includes(k))?'#f06b5d':kinds.includes('p3')?'#e6b65f':kinds.includes('g')?'#91a0ad':palette[i%palette.length];
       const label=(r)=>r[0]==='b'?r.slice(2):((S.parts.find(p=>p.id===r.split(':')[0])||{t:'part'}).t.toUpperCase()+'.'+r.split(':')[1]);
       return '<path class="wire-hit" data-w="'+i+'" tabindex="0" role="button" aria-label="Remove wire '+(i+1)+'" d="'+d+'"/>'+
-        '<path class="wire" data-w="'+i+'" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"><title>'+label(wire.a)+' → '+label(wire.b)+'</title></path>';
+        '<path class="wire" data-w="'+i+'" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"><title>'+label(wire.a)+' → '+label(wire.b)+'</title></path>';
     }).join('');
     wl.innerHTML=markup;
     S.parts.forEach(p=>{
@@ -80,6 +80,8 @@
       // Two-lead parts: line the drawing up with its pins (it was drawn 12px too low).
       const art=g.querySelector('.vx-part-art');
       if(art&&['res','ind','dio','fuse'].includes(p.t))art.setAttribute('transform','translate('+Math.max(0,((p.w||144)-144)/2)+',0)');
+      // Pi artwork already uses full-board coordinates, so it must not be shifted.
+      if(art&&p.k==='piboard')art.removeAttribute('transform');
       // Some artwork has no live element; add an empty one so Run does not crash.
       if(!document.getElementById('c-'+p.id)){const c=document.createElementNS(svgNS,'g');c.id='c-'+p.id;g.appendChild(c);}
     });
@@ -87,6 +89,8 @@
   window.drawWires=drawRoutedWires;
   const wireStyle=document.createElement('style');
   wireStyle.textContent=`
+    #wl path.wire{stroke-width:5px!important}
+    body[data-r=sim] .vx-workbar-brand{margin-left:240px!important}
     #pl .vx-physical-part .vx-part-title{font-size:13px;font-weight:700}
     #pl .vx-pin-label{font-size:10px;font-weight:700;fill:#fff;stroke:#0f1b28;stroke-width:3px;paint-order:stroke}
     #pl .ps{font-size:11px}

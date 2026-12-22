@@ -1,7 +1,7 @@
 /* Simple layout. Loaded last so it overrides the older style sheets. */
-html body[data-r] main{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;position:relative!important}
-html body[data-r] main.vx-code{grid-template-columns:360px minmax(0,1fr)!important}
-html body main>#cvw{grid-area:1/1/2/2!important;width:auto!important;min-width:0;background-color:#171b21}
+html body[data-r=sim] main{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;position:relative!important}
+html body[data-r=sim] main.vx-code{grid-template-columns:360px minmax(0,1fr)!important}
+html body[data-r=sim] main>#cvw{grid-area:1/1/2/2!important;width:auto!important;min-width:0;background-color:#171b21}
 main #rp{display:none!important}
 main.vx-code #rp{display:flex!important;grid-area:1/1/2/2!important;width:auto!important;min-height:0;overflow:auto}
 main #pal{display:none!important}
@@ -15,4 +15,5 @@ html body #vx-builder-dock,html body #wtb #vx-component-controls-toggle{display:
 #p-home{background:#12161c!important}
 #p-home .vx-home-eyebrow{display:none!important}
 @media(max-width:800px){main.vx-code{grid-template-columns:minmax(0,1fr)!important}main.vx-code #rp{grid-area:1/1!important;z-index:55}}
-html body main.vx-code>#cvw{grid-area:1/2/2/3!important}@media(max-width:800px){html body main.vx-code>#cvw{grid-area:1/1!important}}
+html body[data-r=sim] main.vx-code>#cvw{grid-area:1/2/2/3!important}
+@media(max-width:800px){html body[data-r=sim] main.vx-code>#cvw{grid-area:1/1!important}}

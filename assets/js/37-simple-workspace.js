@@ -29,21 +29,9 @@
  refit();
 })();
 
-/* Faster opening: show the workspace at once to someone who was signed in last time.
-   The sign-in check still runs and hides it again if they are signed out. */
+/* The simulator opens at once, signed in or not. Signing in is only for cloud features. */
 (()=>{
- const KEY='vx-was-signed-in',body=document.body,has=()=>body.classList.contains('vx-authenticated');
- const note=document.createElement('style');
- note.textContent="body[data-r=sim]:not(.vx-authenticated)::after{content:'Loading VOLTIX…';position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#9fb0c0;font:600 16px system-ui,sans-serif;pointer-events:none}";
- document.head.append(note);
- let seen=has();
- try{
-  if(seen)localStorage.setItem(KEY,'1');
-  else if(localStorage.getItem(KEY)){body.classList.add('vx-authenticated');seen=true;}
- }catch(e){}
- let was=has();
- new MutationObserver(()=>{
-  const now=has();if(now===was)return;was=now;
-  try{now?localStorage.setItem(KEY,'1'):localStorage.removeItem(KEY);}catch(e){}
- }).observe(body,{attributes:true,attributeFilter:['class']});
+ const style=document.createElement('style');
+ style.textContent='body>header,body>header *{pointer-events:auto}body[data-r=sim]>main{visibility:visible!important;pointer-events:auto!important}';
+ document.head.append(style);
 })();

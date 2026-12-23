@@ -85,6 +85,18 @@
       if(art&&p.k==='piboard')art.removeAttribute('transform');
       g.classList.add('vx-k-'+p.k);
       if(!document.getElementById('i-'+p.id)){const n=document.createElementNS(svgNS,'g');n.id='i-'+p.id;g.appendChild(n);}
+      // Some part types had no drawing at all: give them a module board.
+      if(art&&!art.children.length){
+        const t=art.transform.baseVal.consolidate(),ox=t?t.matrix.e:0,oy=t?t.matrix.f:0,cx=(p.w||144)/2-ox,y=40-oy;
+        const box=(x,y,w,h,fill,extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+fill+'" '+extra+'/>';
+        if(p.k==='neo'){
+          art.innerHTML=box(cx-68,y+10,136,30,'#1c1f22','stroke="#8b9096"')+[...Array(8)].map((_,i)=>
+            box(cx-64+i*16,y+17,14,16,'#e9ecef')+'<circle id="nx'+i+'-'+p.id+'" cx="'+(cx-57+i*16)+'" cy="'+(y+25)+'" r="5" fill="#555b61"/>').join('');
+        }else{
+          art.innerHTML=box(cx-36,y,72,52,'#176b52','stroke="#7fd1b5"')+box(cx-18,y+10,36,26,'#202428')+
+            '<text x="'+cx+'" y="'+(y+47)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">'+p.t.toUpperCase()+'</text>';
+        }
+      }
       // Legs: join every pin to the drawing so no pin floats on its own.
       if(art&&!['res','ind','dio','fuse','piboard','disp'].includes(p.k)){
         g.querySelector('.vx-legs')?.remove();

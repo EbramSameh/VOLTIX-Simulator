@@ -175,4 +175,15 @@
     more.onclick=e=>{e.stopPropagation();open=!open;show();};
     tabs.append(more);show();
   }
+
+  // "Sensor level" slider writes st.val, but the potentiometer and analog sensors read st.v.
+  const applyLevel=e=>{
+    if(!e.target.closest?.('#props')||e.target.type!=='range')return;
+    setTimeout(()=>S.parts.forEach(p=>{
+      if(p.k!=='an'||p.st.val==null||p.st.val===p.st.seen)return;
+      p.st.seen=p.st.val;p.st.v=Math.max(0,Math.min(1,Number(p.st.val)/100));
+    }),0);
+  };
+  document.addEventListener('input',applyLevel);
+  document.addEventListener('change',applyLevel);
 })();
